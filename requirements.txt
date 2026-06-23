@@ -1,0 +1,10 @@
+# Phase 2+ dependencies. Repo-local .venv + pip (uv not available on host).
+# Install: .venv/Scripts/python.exe -m pip install -r requirements.txt
+requests>=2.32
+pandas>=2.2
+openpyxl>=3.1          # OEWS / SML xlsx
+huggingface_hub>=0.25  # Anthropic Economic Index dataset
+pypdf>=6.0             # Phase 1 PDF text extraction
+statsmodels>=0.14      # Phase 4 econometrics
+linearmodels>=6.0      # Phase 4 panel FE / clustered SE
+plotly>=5.20           # data-viz prototypes (interactive HTML)

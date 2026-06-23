@@ -1,0 +1,17 @@
+outcome,break,measure,beta,se,p
+log_hba,post_chatgpt,AIOE,0.0768,0.0496,0.121
+log_hba,post_chatgpt,Eloundou GPT,0.0562,0.0567,0.321
+log_hba,post_chatgpt,SML,0.0566,0.0443,0.202
+log_hba,post_chatgpt,Webb,0.0055,0.0514,0.915
+log_hba,post_o3,AIOE,0.1071,0.0626,0.087
+log_hba,post_o3,Eloundou GPT,0.0787,0.0686,0.251
+log_hba,post_o3,SML,0.0598,0.0556,0.282
+log_hba,post_o3,Webb,-0.0064,0.0555,0.908
+log_ba,post_chatgpt,AIOE,0.0416,0.0372,0.264
+log_ba,post_chatgpt,Eloundou GPT,0.0321,0.0396,0.417
+log_ba,post_chatgpt,SML,0.0389,0.0349,0.265
+log_ba,post_chatgpt,Webb,0.002,0.035,0.954
+log_ba,post_o3,AIOE,0.0929,0.0446,0.037
+log_ba,post_o3,Eloundou GPT,0.0764,0.0464,0.099
+log_ba,post_o3,SML,0.0859,0.0408,0.035
+log_ba,post_o3,Webb,-0.0354,0.0363,0.329

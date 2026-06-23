@@ -1,0 +1,13 @@
+outcome,predictor,slope,r2,n
+dlog_wage,AIIE_published,0.0141,0.071,71
+dlog_wage,AIOE,0.012,0.053,77
+dlog_wage,Eloundou_GPT,0.0123,0.052,77
+dlog_wage,SML,0.0009,0.0,77
+dlog_wage,Webb_AI,-0.0098,0.03,77
+dlog_wage,AEI_automation,-0.0008,0.0,77
+dlog_emp,AIIE_published,0.0267,0.016,71
+dlog_emp,AIOE,0.0276,0.018,77
+dlog_emp,Eloundou_GPT,0.0172,0.007,77
+dlog_emp,SML,0.0003,0.0,77
+dlog_emp,Webb_AI,-0.0123,0.003,77
+dlog_emp,AEI_automation,-0.0135,0.005,77

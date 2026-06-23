@@ -1,0 +1,15 @@
+break,measure,beta,beta_pct,se,mde,mde_pct
+post_chatgpt,AIIE,0.0035,0.35,0.0231,0.0647,6.47
+post_chatgpt,AIOE,0.0036,0.36,0.024,0.0672,6.72
+post_chatgpt,Eloundou,0.0023,0.23,0.0259,0.0726,7.26
+post_chatgpt,SML,-0.007,-0.7,0.0175,0.049,4.9
+post_chatgpt,Webb,0.015,1.5,0.0153,0.0429,4.29
+post_chatgpt,AEI usage,-0.0031,-0.31,0.0244,0.0684,6.84
+post_chatgpt,AEI automation,-0.0079,-0.79,0.0233,0.0653,6.53
+post_o3,AIIE,0.0035,0.35,0.0303,0.0849,8.49
+post_o3,AIOE,0.0059,0.59,0.0322,0.0902,9.02
+post_o3,Eloundou,0.0141,1.41,0.0335,0.0939,9.39
+post_o3,SML,-0.0173,-1.73,0.0246,0.0689,6.89
+post_o3,Webb,-0.0049,-0.49,0.024,0.0672,6.72
+post_o3,AEI usage,-0.0069,-0.69,0.0346,0.0969,9.69
+post_o3,AEI automation,-0.0002,-0.02,0.0267,0.0748,7.48

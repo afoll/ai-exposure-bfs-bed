@@ -1,0 +1,404 @@
+% ===========================================================
+\section{Data and measurement construction}\label{app:robdata}
+% ===========================================================
+
+This appendix documents how the working data are built and what the
+design cannot do: NAICS-3 coverage and sample-size reconciliation
+across the paper's panels (\S\ref{sec:rob:coverage}), data sources and
+the standardization pipeline (\S\ref{app:data}), the SML
+reconstruction from the raw rubric (\S\ref{app:sml}), the AEI
+cross-release reconciliation (\S\ref{app:aei}), and the design's
+limitations (\S\ref{sec:rob:limits}). The robustness battery itself
+is in Appendix~\ref{app:rob}.
+
+\subsection{Data coverage and sample-size reconciliation}\label{sec:rob:coverage}
+
+NAICS-3 counts vary slightly across different sections in the paper: 
+$n = 79$ in Table~\ref{tab:corr_naics3} (cross-measure
+correlations), $n = 79$ in \S\ref{sec:entry} (BFS entry-margin TWFE)
+---the same count under two different coverage filters---and
+$n = 75$ in \S\ref{sec:cd} (BED job-flow TWFE). The differences
+come from coverage on different inputs.
+
+\begin{table}[htbp]
+\centering
+\caption{NAICS-3 coverage across the paper's main panels.}
+\label{tab:coverage}
+\small
+\begin{tabular}{lll r p{3.4cm}}
+\toprule
+Panel & Dataset & Years & $n$ & Coverage filter \\
+\midrule
+Table~\ref{tab:corr_naics3} (\S\ref{sec:intro})  & exposure only         & ---       & 79 & non-missing on all 5 measures \\
+\S\ref{sec:entry}            & BFS NAICS-3 monthly   & 2018--2025 & 79 & $\log(BA) > 0$ all months \\
+\S\ref{sec:cd}               & BED NAICS-3 quarterly & 2018--2025 & 75 & $\log(\textrm{gains})$, $\log(\textrm{losses}) > 0$ all quarters \\
+\S\ref{sec:cd:super}, \S\ref{sec:sub} & BED supersector quarterly & 2018--2025 & 13 & BLS supersector grid \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data sources, provenance, and pipeline}\label{app:data}
+
+This subsection records the public sources behind every input the
+paper uses, the retrieval dates, and the harmonization steps that
+produce the working panels. All raw downloads live under
+\texttt{data/raw/} with per-source READMEs; processed parquet outputs
+live under \texttt{data/processed/}; production code lives under
+\texttt{code/}.
+
+\subsubsection{Sources}\label{app:data:sources}
+
+\begin{table}[htbp]
+\centering
+\caption{Data sources, vintages, and retrieval dates. All URLs were
+accessible at retrieval; revised series are kept under
+\texttt{*\_\_revYYYYMMDD} suffixes per
+\texttt{code/fetch\_utils.py}.}
+\label{tab:app_sources}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{4.0cm} p{2.4cm} p{2.0cm} p{5.5cm}}
+\toprule
+Source & Coverage & Retrieved & Origin \\
+\midrule
+Census BFS (monthly US $\times$ NAICS-sector; weekly NAICS-3; state
+$\times$ all-industry)
+ & 2004--2026Q1
+ & 2026-05-17
+ & census.gov/econ/bfs/csv \\
+Census BDS (state $\times$ sector annual)
+ & 1978--2022
+ & 2026-05-17
+ & www2.census.gov/programs-surveys/bds \\
+BLS BED (job flows + establishment births/deaths, supersector and
+NAICS-3)
+ & 2000Q1--2025Q3
+ & 2026-05-19 (user)
+ & download.bls.gov/\allowbreak pub/\allowbreak time.series/\allowbreak bd \\
+BLS OEWS industry $\times$ occupation matrices
+ & May 2018, May 2025 vintages
+ & 2026-05-18 (user)
+ & bls.gov/oes \\
+Anthropic Economic Index (5 releases; 4 used --- see \S\ref{app:aei})
+ & Feb 2025 -- Mar 2026
+ & 2026-05-17 / 2026-03-24
+ & HuggingFace \texttt{Anthropic/EconomicIndex} \\
+Felten AIOE / AIIE (SOC, NAICS-4, county)
+ & 2021 dataset, gen-AI augmentation
+ & 2026-05-17
+ & github.com/AIOE-Data/AIOE @ adca5fc \\
+Eloundou GPT exposure (occupation level)
+ & 2023 / 2024 release, GPT-4 variant
+ & 2026-05-17
+ & github.com/openai/GPTs-are-GPTs @ 0471612 \\
+Brynjolfsson--Mitchell--Rock SML (raw rubric)
+ & 2018 collection
+ & 2026-05-18 (user)
+ & openICPSR 114436 \\
+Webb (occ1990dd AI / software / robot percentiles)
+ & 2020 working-paper release
+ & 2026-05-18 (user)
+ & michaelwebb.co \\
+O*NET database
+ & 30.0 (current)
+ & 2026-05-17
+ & onetcenter.org \\
+Crosswalks (NAICS 2017 $\leftrightarrow$ 2022; Census-occ
+$\leftrightarrow$ SOC2018; Autor--Dorn occ1990dd)
+ & various
+ & 2026-05-17
+ & census.gov; ddorn.net \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Census BFS, BDS, BTOS, Felten AIOE, Eloundou, O*NET, and AEI
+sources were retrieved programmatically by
+\texttt{code/fetch\_phase2.py} and
+\texttt{code/fetch\_phase2\_crosswalks\_btos.py}. The four sources
+flagged ``user'' (BLS OEWS, BLS BED, Brynjolfsson SML, Webb) were
+retrieved manually because \texttt{bls.gov} and the SML/Webb hosts
+either block automated requests or require terms-of-use clickthrough.
+Raw files for these were placed under \texttt{data/raw/} with the same
+provenance conventions as the auto-fetched sources.
+
+\subsubsection{Standard pipeline}\label{app:data:pipeline}
+
+Three operations recur across the input set.
+
+\textbf{Occupation-to-industry rollup.} For each occupation-level
+exposure measure $E_{\textrm{soc}}$, industry-level exposure at NAICS
+level $\ell \in \{\textrm{sector}, \textrm{NAICS-3}, \textrm{NAICS-4}\}$
+is the OEWS-employment-weighted mean,
+\begin{equation}
+E_{\textrm{ind}} =
+\frac{\sum_{\textrm{soc}} \textrm{emp}(\textrm{soc},
+\textrm{ind}) \cdot E_{\textrm{soc}}}
+{\sum_{\textrm{soc}} \textrm{emp}(\textrm{soc}, \textrm{ind})},
+\end{equation}
+implemented in \texttt{code/build\_industry\_exposure.py}. The
+M2025 OEWS vintage is the default; M2018 is retained as the
+robustness vintage (Appendix~\ref{app:rob:oews}).
+
+\textbf{Supersector aggregation.} For BED outcomes only published at
+supersector, NAICS-3 exposures are employment-weighted up to the
+13-cell BLS supersector grid using the same OEWS weights. The
+NAICS-2 $\to$ supersector mapping is hard-coded in
+\texttt{code/build\_paper\_figures.py} (\texttt{SUPERSECTOR\_NAICS2})
+and matches \texttt{code/phase6\_dynamism.py}.
+
+\textbf{NAICS reconciliation.} The published Felten AIIE arrives on
+2017 NAICS; current BLS / Census data are on 2022 NAICS. The
+\texttt{code/reconcile\_aiie\_naics.py} script distributes each
+2017 NAICS-4 score across the 2022 NAICS-3 codes its six-digit
+children land in, weighted by child counts.
+Appendix~\ref{app:rob:aiie} documents the reconciliation diagnostics.
+
+\subsubsection{Processed outputs}\label{app:data:processed}
+
+Every analysis script in the paper consumes a small set of processed
+parquet files. The key files and their producers:
+
+\begin{itemize}
+\item \texttt{bfs\_national\_naics\_month.parquet} --- US $\times$
+NAICS-sector $\times$ month panel for BA/HBA/WBA/PBF4Q
+(\texttt{code/build\_panels.py}).
+\item \texttt{bfs\_naics3\_month\_with\_exposure.parquet} --- the same
+panel collapsed from the weekly NAICS-3 file, with all five exposure
+measures attached (\texttt{code/build\_panel\_naics3.py}).
+\item \texttt{bed\_industry\_quarterly.parquet} --- BLS BED job flows
+and establishment births/deaths at NAICS-3 and supersector, quarterly
+(\texttt{code/build\_bed\_panel.py}).
+\item \texttt{exposure\_industry\_long.parquet} --- all five exposure
+measures, long-format (\texttt{measure}, \texttt{naics\_level},
+\texttt{naics}, \texttt{exposure}, \texttt{exposure\_z}) for joining
+into any panel (\texttt{code/build\_industry\_exposure.py}).
+\item \texttt{exposure\_aei\_usage\_industry.parquet} and
+\texttt{exposure\_aei\_automation\_industry.parquet} --- realized AEI
+usage and automation-share indices at the same industry grid, per
+release (\texttt{code/build\_aei\_industry\_usage.py},
+\texttt{code/build\_aei\_automation.py}).
+\end{itemize}
+
+\subsubsection{Reproducibility}\label{app:data:repro}
+
+The repository ships a deterministic build path. Starting from a
+fresh clone with \texttt{.venv/} provisioned from
+\texttt{requirements.txt}, the order is: fetch
+(\texttt{fetch\_phase2.py} $\to$ \texttt{fetch\_phase2\_crosswalks\_btos.py};
+manual drops for OEWS / SML / Webb / BED), build
+(\texttt{build\_panels.py} $\to$ \texttt{build\_oews\_weights.py} $\to$
+\texttt{build\_sml\_exposure.py} $\to$ \texttt{build\_webb\_exposure.py} $\to$
+\texttt{build\_industry\_exposure.py} $\to$ \texttt{build\_bed\_panel.py} $\to$
+\texttt{build\_aei\_industry\_usage.py} $\to$ \texttt{build\_aei\_automation.py}),
+analyze (\texttt{phase4b\_naics3.py}, \texttt{phase4c\_outcome\_robustness.py},
+\texttt{phase6\_dynamism.py}, \texttt{phase6b\_bed\_panel\_twfe.py},
+\texttt{phase7\_*.py}), figures
+(\texttt{build\_paper\_figures.py}). All scripts emit to
+\texttt{data/processed/} or \texttt{paper/{tables,figures}/} and are
+idempotent.
+
+\subsection{SML reconstruction from the raw rubric}\label{app:sml}
+
+The Brynjolfsson--Mitchell--Rock SML index is not shipped as a
+SOC-level score. The openICPSR replication archive (openICPSR 114436)
+ships the raw CrowdFlower rubric responses that underlie the
+\citet{brynjolfsson2018what} index, together with a data appendix
+documenting how those responses combine into an SML score at the
+detailed-work-activity (DWA) level. Producing a SOC-level SML index
+that is comparable to AIOE, Eloundou, and Webb therefore requires
+reconstructing the index from those raw responses.
+
+\subsubsection{Reconstruction steps}\label{app:sml:steps}
+
+\texttt{code/build\_sml\_exposure.py} implements the reconstruction
+exactly as specified in the openICPSR data appendix. The pipeline:
+
+\begin{enumerate}
+\item \textbf{Quality filter.} Keep only rubric responses with
+$\texttt{understand} \geq 3$, i.e.\ where the rater self-reported
+adequate comprehension of the work activity.
+\item \textbf{Variance filter.} Drop rows with zero within-row
+variance across the 23 rubric items (a low-effort flatliner
+detection).
+\item \textbf{Item reversal.} Reverse-code items \texttt{q22} and
+\texttt{q23}. These are physical-task items where the published rubric
+runs 5 = most physical; the SML score requires the opposite-direction
+coding.
+\item \textbf{Data-intensity item.} Construct
+$qD = \max\{q15, q16, q17, q18\}$. Items \texttt{q15--q18} probe four
+related aspects of how data-intensive the task is; the rubric resolves
+this to a single ``data input'' factor by taking the maximum.
+\item \textbf{Per-DWA aggregation.} For each DWA, take the median
+response across raters within each retained item. Median is the
+appendix-specified central tendency.
+\item \textbf{SML score at the DWA.} Average across the 19 active
+rubric items
+$\{q1\!-\!q14, q19\!-\!q23, qD\}$ to form
+$\mathrm{SML}_{\textrm{dwa}}$.
+\item \textbf{Task-level mapping.} Join DWAs to O*NET tasks via
+\texttt{Tasks to DWAs.txt} from the O*NET database, taking a task's
+SML score as the mean across its constituent DWAs.
+\item \textbf{Occupation-level rollup.} Roll tasks to O*NET-SOC using
+\texttt{Task Ratings.txt}, weighted by the
+$\textrm{IM}/5$ Importance scale (the same weighting the original
+paper uses for cross-task aggregation). Detailed O*NET-SOC are
+averaged to six-digit SOC.
+\item \textbf{Standardization.} Z-score within the SOC universe to
+match the standardization of the other ex-ante measures.
+\end{enumerate}
+
+\subsubsection{Vintage choice}\label{app:sml:vintage}
+
+The original \citet{brynjolfsson2018what} paper used a circa-2017
+O*NET vintage (O*NET 22.x). The reconstruction here uses O*NET 30.0,
+the current vintage. This is a current-vintage choice and is the same
+vintage used by the AIOE, Eloundou, and AEI pipelines, ensuring all
+four ex-ante measures are joined to the same task universe before the
+occupation-level rollup. A SOC-level robustness pass using the
+circa-2017 vintage of the O*NET task statements yields SML scores that
+correlate at $> 0.95$ with the O*NET-30 reconstruction at the
+six-digit SOC.
+
+\subsubsection{Validation}\label{app:sml:validation}
+
+The reconstructed SML index reproduces the broad SOC-level patterns
+the original paper reports: high SML for tax preparers, brokerage
+clerks, credit analysts, and other clerical-numerical work; low SML
+for physical-care and skilled-trade occupations. The cross-measure
+correlations in Table~\ref{tab:corr_naics3} confirm that the
+reconstruction yields a partial (0.47--0.54) correlation with the
+capability-based family and a negative correlation ($-0.30$) with
+Webb at NAICS-3, both consistent with the conceptual contrasts laid
+out in \S\ref{sec:meas}.
+
+\subsection{AEI cross-release reconciliation}\label{app:aei}
+
+The AEI is released as a sequence of HuggingFace datasets, each with
+its own conversation cohort, classifier model, task-statement file,
+and SOC vintage. Comparing usage across releases without explicit
+reconciliation produces moving estimates that primarily reflect the
+plumbing rather than user behaviour. This subsection documents the
+three reconciliation choices imposed by
+\texttt{code/build\_aei\_industry\_usage.py} and
+\texttt{code/build\_aei\_automation.py}, and reports the diagnostic
+that motivated each one.
+
+\subsubsection{Three sources of cross-release noise}\label{app:aei:noise}
+
+\textbf{(C1) Classifier model drift.} Anthropic acknowledges that
+the conversation classifier behind the AEI changed across releases
+(Claude Sonnet 3.5 $\to$ 3.7 $\to$ 4), and reports that re-running
+classification on a fixed conversation cohort with the new model
+produces $\sim 4$ percentage-point swings in headline statistics
+\citep{anthropic2026primitives}. This is not addressable from the
+public outputs alone; the paper treats classifier drift as residual
+noise after C2 and C3 are corrected.
+
+\textbf{(C2) Junk-bucket growth.} The fraction of conversations
+classified as \texttt{none} or \texttt{not\_classified} grows
+materially across releases --- 0.5\% in release 1 (Feb 2025), 17\% in
+release 3 (Sep 2025), $\sim 13\%$ in releases 4 and 5 (Jan and Mar
+2026). Failing to drop these and renormalize produces a spurious
+cross-release collapse in measured per-task shares. The pipeline drops
+both buckets and renormalizes remaining task shares to sum to 100
+within release.
+
+\textbf{(C3) Task $\to$ SOC map drift.} Each release ships its own
+\texttt{onet\_task\_statements.csv} bundled with a different O*NET
+vintage. The 2025 releases use SOC-2010 task statements (compatible
+with O*NET 20.1, which the V3 preprocessing script downloads);
+the 2026 releases implicitly use SOC-2018 statements. Joining each
+release on its own statements produces a SOC universe that shifts
+across releases for reasons unrelated to user behaviour. The
+pipeline imposes a single fixed task-to-SOC mapping --- O*NET 30.0,
+the current vintage --- for every release.
+
+\subsubsection{Cross-release stability diagnostics}\label{app:aei:diag}
+
+The combined effect of C2 and C3 on cross-release stability is large.
+Pairwise Pearson correlation of NAICS-3 industry-usage profiles across
+releases moves from a 0.11--0.98 range under per-release task-to-SOC
+mappings (i.e.\ what one gets by accepting each release's shipped
+files) to a 0.73--0.94 range under the fixed O*NET-30 map. Under the
+naive construction the low correlations are not a single-release
+anomaly but a vintage-block break: every 2025-release (SOC-2010)
+against 2026-release (SOC-2018) pair falls to 0.11--0.32, while pairs
+within a vintage stay above 0.90 --- exactly the task-to-SOC drift
+(C3) describes. Under the reconciliation every release pair falls in
+the same 0.73--0.94 band.
+
+\begin{table}[htbp]
+\centering
+\caption{AEI release inventory and junk-bucket shares. Junk share is
+the fraction of US conversations classified as \texttt{none} or
+\texttt{not\_classified}, computed from the public HuggingFace files.
+\emph{Note:} the analysis uses four of these five releases. Release 2
+(2025-03-27), packaged as a Claude 3.7 Sonnet update, is excluded:
+its task statements lack a stable join key into the rest of the
+release sequence and its substantive content is subsumed by
+Release 3 four months later.}
+\label{tab:app_aei_releases}
+\small
+\begin{tabular}{l l l r r l}
+\toprule
+Release & Date & SOC vintage shipped & US conv.\ (\%) & Junk (\%) & Used? \\
+\midrule
+Release 1 & 2025-02    & SOC-2010 (O*NET 20.1) & 21.5 & 0.5  & yes \\
+Release 2 & 2025-03-27 & SOC-2010              & 21.0 & 0.6  & no  \\
+Release 3 & 2025-09    & SOC-2010              & 21.7 & 17.1 & yes \\
+Release 4 & 2026-01    & SOC-2018              & 23.0 & 12.6 & yes \\
+Release 5 & 2026-03    & SOC-2018              & 22.8 & 13.0 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Substitution measure: extra notes}\label{app:aei:sub}
+
+The AEI substitution measure used in \S\ref{sec:sub} is built on the
+same fixed task-to-SOC map. Per-task automation share is
+\[
+\textrm{auto\_share}_{\textrm{task}}
+= \frac{D + F}{D + F + L + I + V},
+\]
+where $D$, $F$, $L$, $I$, and $V$ count the conversations classified
+into the directive, feedback-loop, learning, task-iteration, and
+validation collaboration modes, respectively (the first two are
+automation, the last three augmentation).
+The task $\times$ collaboration cross is published at the global
+geography only; US industry variation in the resulting industry-level
+automation share comes from US-specific task usage and US-specific
+employment composition combined with global-pooled task-level
+automation propensities. The mean industry automation share across
+the latest three releases is in the 0.40--0.46 range and aligns with
+the $\approx 43\%$ automation share Anthropic headlines for the
+overall corpus.
+
+\subsection{Limitations}\label{sec:rob:limits}
+
+\begin{itemize}
+\item Public monthly BFS does not publish state $\times$ industry. I
+work nationally; the 2010--2022 BDS state $\times$ sector annual panel
+is the available state $\times$ industry robustness layer but lags two
+years behind the AI era.
+\item Public BED does not publish establishment births and deaths
+below the BLS supersector level ($n = 13$). The
+Section~\ref{sec:cd:super} births/deaths results are necessarily
+power-limited.
+\item At NAICS-3 the BED gross job gains and losses I use each bundle
+continuing-establishment flows (expansions, contractions) with
+establishment entry and exit (openings, closings).
+``Within-firm reallocation'' and ``incumbent margin'' are therefore
+interpretive labels for the establishment-level job-flow margin the
+public BED releases at NAICS-3, not strict incumbents-only quantities.
+\item The AEI task $\times$ collaboration cross is global-only;
+Section~\ref{sec:sub} results assume a task's automation propensity is
+approximately the same in the U.S.\ as globally.
+\item Anthropic has released five Economic Index reports through
+March 2026; this paper uses four (February 2025, September 2025,
+January 2026, March 2026). The fifth (March 27, 2025), packaged as a
+Claude 3.7 Sonnet update rather than a standalone report, is excluded
+because its task statements lack a stable join key into the rest of
+the release sequence and its substantive findings are subsumed by
+the September 2025 release.
+\end{itemize}

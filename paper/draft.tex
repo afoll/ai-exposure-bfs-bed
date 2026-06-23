@@ -1,0 +1,1621 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage{mathpazo}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage[table]{xcolor}
+\usepackage{longtable}
+\usepackage{caption}
+\captionsetup{labelfont=bf,textfont=bf}
+\usepackage{titlesec}
+\interfootnotelinepenalty=10000
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\setstretch{1.4}
+
+\title{\textbf{AI Exposure Measures Are Not Interchangeable:\\
+Evidence from U.S.\ Business Dynamics, 2018--2026}}
+\author{Andrew Follett\\[2pt]
+\normalsize Independent Researcher\\[1pt]
+\normalsize \href{mailto:andrew.follett1@gmail.com}{andrew.follett1@gmail.com}\\[1pt]
+\normalsize ORCID: \href{https://orcid.org/0009-0002-4194-4369}{0009-0002-4194-4369}}
+\date{This version: June 22, 2026}
+
+\begin{document}
+
+{\singlespacing
+\maketitle
+}
+
+\begingroup
+\setstretch{1.35}
+\begin{center}
+{\bfseries Abstract}
+\end{center}
+\noindent
+I show that the most-used indices of AI exposure do not agree on 
+what exposure means and that they can detect different channels of 
+disruption in applied settings. A capability-based family is near-collinear at the
+industry level, a machine-learning-suitability measure is
+partially related to it, and a patent-overlap measure is
+essentially orthogonal to all three. I test the measures against
+realized Claude use and two U.S.\ business-dynamics datasets (BFS
+new-business applications and BED gross job flows). New-business
+formation does not yet respond differentially to any of the
+ex-ante exposure indices at the industry level. However,
+capability-based AI exposure is associated with elevated
+industry-level gross job losses post-o3 --- and the realized-use
+automation share runs in the opposite direction from ex-ante
+capability on the same panel, so potential and realized AI use do not
+map to business dynamics the same way.
+\endgroup
+
+\vfill
+
+\begingroup
+\setstretch{1.0}
+\setlength{\parskip}{6pt}
+
+\noindent\textbf{JEL Codes:}\quad J23, J24, L26, O33.
+
+\noindent\textbf{Keywords:}\quad artificial intelligence; business dynamics;
+firm formation; AI exposure indices; within-firm reallocation.
+
+\noindent\textit{Author note.} Replication code and data documentation are
+available in the \href{https://github.com/afoll/ai-exposure-bfs-bed}{project
+repository}. A note on assistive AI use in the empirical assembly appears at
+the end of Section~\ref{sec:conclusion}. \copyright\ 2026 Andrew Follett. All
+rights reserved.
+\endgroup
+
+\newpage
+
+\setstretch{1.4}
+% ===========================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================
+
+The interplay of artificial intelligence with labor
+and firm dynamics is of major interest. A reader picking up the recent applied
+literature in this space will encounter a small library of
+``AI exposure'' indices --- measures designed to score occupations
+and industries by how exposed they are to advances in artificial
+intelligence. Different teams have built these from different raw
+inputs: benchmark progress in AI capability mapped to occupational
+abilities \citep{felten2018method,felten2021occupational},
+expert-and-LLM ratings of whether language models can perform a task
+\citep{eloundou2024gpts}, structured rubrics for whether a task is
+suitable to supervised machine learning \citep{brynjolfsson2018what},
+and textual overlap between AI patents and job tasks
+\citep{webb2020impact}. In subsequent applied work the four are
+often reported side by side, used as alternative specifications,
+or stacked as robustness checks.
+
+This paper contributes to the AI-and-work literature in two ways.
+First, I show that the leading ex-ante exposure indices do not 
+agree on what exposure means at the industry level --- the indices detect
+different channels of disruption. Second, I test both the ex-ante
+indices and a realized-use index (the Anthropic Economic Index
+\citep{handa2025economic,anthropic2025geographic,anthropic2026primitives,anthropic2026learning})
+against U.S.\ business-dynamics data --- BFS through December 2025 and
+BLS BED through 2025Q3. I find that AI has not yet produced
+differential firm formation across U.S.\ industries; new business
+formation rates are increasing, but the rate of increase across
+industries is not correlated with AI exposure. One may expect that 
+industries with higher AI exposure would support a higher rate of
+new ``one-man band'' solopreneur firms, so the finding that AI exposure
+and industry-level firm formation rates are uncorrelated is surprising.
+This suggests that AI may be lowering the general costs of creating
+a firm --- for example by increasing the legibility of the process 
+of incorporation. Notably, there is detectable differential movement
+in industry-level gross job flows: capability-based AI exposure is
+correlated with elevated gross job losses, and the SML and
+patent-overlap measures with reduced gross job gains.\footnote{I do not attempt to
+control for concurrent macroeconomic stories such as tech-sector
+cyclicality or changes in corporate remote-work practices, so this
+observation is purely correlational.}
+
+Table~\ref{tab:measure_guide} gives a compact orientation to the
+five exposure measures the paper uses. The rightmost column
+helps explain why applied findings can differ, as discussed further
+in \S\ref{sec:cd}.
+
+\begin{table}[!htbp]
+\centering
+\caption{AI exposure measures used in the paper: five ex-ante indices 
+and two realized-use AEI metrics.}
+\label{tab:measure_guide}
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{p{2.0cm} p{4.2cm} p{3.6cm} p{4.2cm}}
+\toprule
+Measure & Conceptual motivation & Built from & Best interpreted as \\
+\midrule
+Felten AIOE / AIIE
+ & Where AI capability progress overlaps with the abilities jobs
+   require
+ & AI benchmark progress $\times$ O*NET abilities
+ & General AI-capability exposure of cognitive, judgement-intensive
+   work \\
+Eloundou GPT
+ & Where LLMs can perform the tasks an occupation requires
+ & GPT-4 + human task-level ratings
+ & LLM task exposure of language-intensive cognitive work \\
+SML
+ & Where tasks fit the things supervised machine learning is good at
+ & 23-item rubric scored on O*NET tasks
+ & Suitability of well-defined, predictable tasks to ML automation \\
+Webb
+ & Where AI patents target the verbs and nouns of a job's tasks
+ & Patent text $\times$ O*NET task text
+ & Patent-directed automation exposure, leaning toward technical /
+   engineering tasks \\
+\midrule
+AEI usage
+ & Where Claude is actually being used today (demand-side intensity)
+ & Claude conversations $\to$ O*NET tasks (Clio)
+ & Realized intensity of Claude use --- \emph{how much}, not \emph{how} \\
+AEI automation
+ & Whether that realized use automates the task or augments the worker
+ & Directive + feedback-loop share of the task $\times$ collaboration
+   cross
+ & Mode of realized use: task substitution vs.\ human--AI collaboration \\
+\bottomrule
+\end{tabular}\\[4pt]
+\footnotesize Construction details in \S\ref{sec:data}.
+Throughout the paper I refer to the first two as the
+\emph{capability-based} family, to SML as the
+\emph{machine-learning suitability measure}, to Webb as the
+\emph{patent-overlap} measure, and to the two AEI metrics ---
+usage intensity and the automation share --- as the
+\emph{realized-use} measures.
+\end{table}
+
+Table~\ref{tab:corr_naics3} reports
+pairwise Pearson correlations at the three-digit NAICS classification
+level across the five ex-ante exposure measures (AIIE is
+the published Felten industry aggregation that I match my construction
+against as a pipeline check) together with the two realized-use AEI
+metrics, usage intensity and the automation share.
+
+\begin{table}[!htbp]
+\centering
+\caption{Cross-measure correlations at NAICS-3 (Pearson). Five ex-ante
+exposure measures and the two realized-use AEI metrics (usage intensity,
+automation share). Correlations are pairwise-complete across $n = 85$
+three-digit industries; the Felten AIIE row and column bind at
+$n = 79$.}
+\label{tab:corr_naics3}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & (1) & (2) & (3) & (4) & (5) & (6) & (7) \\
+\midrule
+(1) Felten AI Industry Exposure (AIIE)     & 1.00 & 0.97 & 0.91 & 0.51 &  0.04 &  0.55 & $-0.34$ \\
+(2) Felten AI Occupational Exposure (AIOE) &      & 1.00 & 0.93 & 0.51 &  0.11 &  0.59 & $-0.37$ \\
+(3) Eloundou GPT task exposure             &      &      & 1.00 & 0.47 &  0.15 &  0.66 & $-0.27$ \\
+(4) Brynjolfsson SML suitability           &      &      &      & 1.00 & $-0.30$ &  0.43 & $-0.43$ \\
+(5) Webb patent exposure                   &      &      &      &      & 1.00 &  0.06 &  0.18 \\
+(6) AEI realized usage                     &      &      &      &      &      &  1.00 & $-0.12$ \\
+(7) AEI automation share                   &      &      &      &      &      &       & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The capability-based family --- AIOE, its published industry
+aggregation AIIE, and Eloundou's GPT-exposure index --- is
+near-collinear ($r$ between 0.91 and 0.97). The SML
+machine-learning-suitability measure is partially related to that
+family (0.47 to 0.51). The Webb patent-overlap measure is essentially
+orthogonal to the capability family (0.04 to 0.15) and is
+\emph{negatively} related to SML ($-0.30$). In plain terms: at least
+three distinct economic constructs are sitting under the umbrella
+phrase ``AI exposure''. \S\ref{sec:meas} elaborates what distinguishes
+each from the others.  Finally, the capability-based family and SML 
+indices all show positive correlation with AEI's index of Claude usage, but 
+all of these are \emph{negatively} correlated with the AEI automation 
+share. Anthropic (2025b) previously noted that the higher usage 
+adoption at the national level correlates with less automation 
+and low-adoption countries are more likely to utilize AI for 
+automation (i.e., delegating complete tasks); I find the same 
+trend at the U.S. industry-level. Against this backdrop, 
+the empirical results unfold in four pieces.
+
+\textbf{The ex-ante indices are not interchangeable
+(\S\ref{sec:meas}).} The capability-family indices, the SML measure,
+and the Webb measure encode systematically different priors about
+which kinds of work are most exposed to AI: cognitive
+judgement-intensive work for the first; predictable, well-specified
+tasks for SML; technical and engineering tasks where AI patent
+claims have concentrated for Webb.
+
+\textbf{New-business formation does not yet respond differentially to
+exposure (\S\ref{sec:entry}).} On the BFS new-business application
+data at NAICS-3 (79 industries by month, 2018--2025), exposure
+$\times$ post-AI interactions are indistinguishable from zero around
+both the November 2022 ChatGPT and April 2025 o3 dates, under both
+cluster-robust and wild-cluster-bootstrap inference. The result is
+robust across the three versions of new-business formation Census
+publishes (total applications BA, the filter-based ``likely-employer''
+series HBA, and the model-based projected-formations series PBF4Q),
+even though their national-level trajectories diverge sharply after
+2022. The estimated effects sit within $\pm 2\%$ per standard
+deviation of exposure against a design that could have detected
+$4$--$10\%$. Realized Claude use predicts entry no better than the ex-ante
+measures do.
+
+\textbf{Industry-level job flows do move, and the four exposure
+constructs separate with distinct empirical fingerprints
+(\S\ref{sec:cd}).} On the BED gross job-flow data at NAICS-3,
+capability-based exposure is associated
+with elevated log gross job losses post-o3 with little or no movement
+on log gross job gains (AIOE: $\beta = +0.066$ on losses,
+$p_{\textrm{wcb}} < 0.01$; coefficient on gains indistinguishable
+from zero). The SML and Webb measures are associated with
+significantly \emph{reduced} log gains post-o3 (Webb $\beta = -0.058$
+on gains, $p_{\textrm{wcb}} = 0.005$) with little response on losses.
+A break-date robustness exercise shows these post-o3 coefficients are
+the largest realizations of a longer post-ChatGPT trajectory rather
+than discontinuities unique to the o3 release date. The patterns are
+consistent with an AI-driven within-firm reallocation reading but I do
+not isolate it from concurrent macroeconomic trends (e.g., 
+interest-rate normalization, post-pandemic labor-market unwinding, 
+or the cyclicality of white-collar and information-sector employment).
+I flag this as a ``watch-this-space'' finding.
+
+\textbf{With respect to both BED job flows and establishment births, 
+the realized AEI automation share moves in the opposite direction
+from ex-ante capability exposure (\S\ref{sec:sub}).} The pattern of AEI 
+\emph{usage} on job flows and establishment births is broadly 
+consistent with the capability-family metrics (AIOE and Eloundou).  
+However, AEI automation share moves in the opposite direction.  While
+capability-based exposure metrics are associted with increased job losses
+and job churn, the AEI automation share \emph{lowers} them (losses 
+$\beta = -0.046$, $p_{\textrm{wcb}} = 0.023$; churn $-0.045$, 
+$p_{\textrm{wcb}} = 0.002$) --- significantly opposite signs. The 
+same opposition appears, more loosely, on the supersector 
+establishment-birth cross-section ($R^2 = 0.54$, $n = 12$).
+
+The paper proceeds as follows. \S\ref{sec:lit} places the contribution
+against three literatures (AI exposure measurement, realized AI-use
+measurement, and the business-dynamics literature on entry and
+reallocation). \S\ref{sec:theory} sets up a minimal entry-threshold
+model with a CES production function over an AI-enabled cognitive input
+and a non-AI bottleneck.
+\S\ref{sec:data} describes data, the common industry basis, and the
+binding data-availability constraints.
+\S\ref{sec:meas} elaborates the measurement contribution.
+\S\ref{sec:entry} reports the null result on business formation.
+\S\ref{sec:cd} reports the BED job-flow result with the break-date
+robustness exercise. \S\ref{sec:sub} contrasts ex-ante potential with
+ex-post usage and automation. \S\ref{sec:conclusion} concludes.
+
+
+Appendix~\ref{app:robdata} documents data sources, construction,
+coverage, and the design's limitations. Appendix~\ref{app:rob}
+collects the robustness battery. Appendix~\ref{app:zscores}
+provides the z-score of AI exposure for each NAICS-3 industry for 
+each of the metrics considered in this paper.
+
+Two recent public observations bear on the paper.
+\citet{goldschlag2026agglomerations} flagged that the filter-based HBA
+and model-based projected-formations series diverged through 2025;
+\citet{tedeschi2026solopreneurs} reframed the gap as a solopreneur
+surge driven by AI lowering solo-founder costs. I confirm both
+observations at the national level (\S\ref{sec:meas}) and show in
+\S\ref{sec:entry} that they do not redirect the differential-exposure
+tests: the level-trajectory gap is a national common shock absorbed by
+month fixed effects.
+
+% ===========================================================
+\section{Related literature}\label{sec:lit}
+% ===========================================================
+
+\subsection{Ex-ante AI exposure measurement}
+
+A first wave of modern measurement followed the diffusion of
+deep learning. \citet{brynjolfsson2017can} proposed a 23-item rubric
+for whether a work task is suitable to supervised machine learning;
+\citet{brynjolfsson2018what} applied that rubric, via crowd-workers, to
+the 18{,}156 O*NET tasks underlying U.S.\ occupations, producing an
+industry-indifferent ``Suitability for Machine Learning'' (SML) score
+at the SOC level. \citet{felten2018method,felten2021occupational} linked
+the Electronic Frontier Foundation's AI Progress Measurement project
+--- which tracked progress in roughly nine AI application areas through
+2015 --- to the 52 O*NET abilities via Mechanical Turk relevance
+ratings, producing the AI Occupational Exposure (AIOE) and its
+OEWS-employment-weighted four-digit NAICS aggregation (AIIE).
+\citet{webb2020impact} departed from the rubric tradition, constructing
+exposure from textual overlap between verb--noun pairs in patents and
+O*NET tasks, calibrated against historical software and robot diffusion
+episodes. With the public release of ChatGPT in late 2022,
+\citet{eloundou2024gpts} added an LLM-specific exposure index by
+applying a new E0/E1/E2 rubric to O*NET tasks using both human
+annotators and GPT-4 as the classifier.\footnote{Adjacent constructions widen
+the measurement landscape but are not used directly in the empirical
+work here: \citet{tolan2021measuring} map AI benchmark performance
+to cognitive abilities and then to occupational tasks (close in
+spirit to Felten's AIOE but built on a different benchmark-to-ability
+crosswalk), and \citet{meindl2021exposure} extend the exposure
+construct beyond AI to the broader set of fourth-industrial-revolution
+technologies.}
+
+The four utilized indices are constructed on different inputs (rubric scores;
+patent text; ability ratings), reflect different vintages of AI
+capability, and are conceptually distinct. Even so, the practice in
+applied work has been to treat them as interchangeable or to report all
+four as a robustness battery. The clearest attempt to confront them is
+\citet{gimbel2026exposure}'s Yale Budget Lab synthesis, which
+crosswalks seven measures to common occupational units and documents
+that they agree on which occupations are least exposed but diverge
+substantially on the magnitude of exposure for the most-exposed
+jobs.\footnote{\citet{gimbel2026exposure}'s headline --- that AI
+exposure metrics ``broadly agree with each other'' --- is not in
+tension with the non-interchangeability result here. Their
+principal-component analysis identifies \citet{webb2020impact} as
+``a meaningful outlier,'' with a loading roughly one tenth of the
+other six measures, and drops it from their subsequent tests
+--- independent corroboration, at the occupation level, of the Webb
+near-orthogonality I document at the industry level. And their own
+second takeaway --- that the metrics disagree on the
+\emph{magnitude} of exposure, concentrated among the most-exposed
+occupations --- is precisely the margin on which regression designs
+that interact z-scored exposure with time depend.}
+\citet{yin2026unstable}
+separately document substantial instability in LLM-assessed
+occupational exposure scores across model versions and prompting
+choices, complementing the cross-measure disagreement I document
+here. I extend the cross-measure comparison to the industry level,
+place the four indices alongside a fifth realized-use measure, and
+link all five to outcomes.
+
+\subsection{Realized AI use}
+
+Until 2023, ``realized'' measures of AI use were sparse and survey-based.
+\citet{bonney2024tracking} used the Census Business Trends and Outlook
+Survey AI Supplement to construct firm-level adoption estimates,
+documenting substantial heterogeneity in adoption by firm size and
+industry; a single survey-based snapshot limits both cross-sectional
+and temporal resolution. The Anthropic Economic Index
+\citep{handa2025economic,anthropic2025geographic,anthropic2026primitives,anthropic2026learning}
+provides a sharply different observational base: it maps anonymized
+Claude conversations onto O*NET tasks and occupations using the Clio
+privacy-preserving system, yielding what is currently the most granular
+publicly-available picture of AI use at the task level. Anthropic has issued
+five releases between February 2025 and March 2026 covering roughly
+fifteen months of usage at increasing geographic and dimensional
+detail; this paper uses the four standalone Economic Index reports. The AEI also
+distinguishes augmentative usage from automation---a split central to
+Section~\ref{sec:sub}. I take the AEI as the best available 
+realized-use measure that is publicly available while acknowledging there 
+are inherent limitations stemming from the fact that it is Claude-only.
+
+\subsection{Business dynamics and entrepreneurship}
+
+\citet{bayard2018early} document the construction of the BFS from IRS
+Form SS-4 EIN applications and define the filter-based HBA and
+model-based PBF series I use as primary outcomes.
+\citet{decker2014role} document the secular decline in U.S.\ dynamism;
+\citet{decker2023surging} characterize the 2020--21 business-formation
+surge as industry-concentrated and tightly linked to pandemic-era
+work-from-home and quits patterns---an episode I handle explicitly
+(Sections~\ref{sec:entry} and \ref{sec:cd}).
+
+A nascent strand has begun to link AI specifically to U.S.\ business
+dynamics. \citet{eckhardt2025aiandjobs} provide the most comprehensive
+crosswalk-based comparison of AI exposure measures and survey their
+correlates with employment-side outcomes;
+\citet{bonney2024tracking} examine firm-level AI adoption from BTOS.
+Closest in spirit to my paper, but operating outside the formal
+exposure-link literature, are two May 2026 public observations:
+\citet{goldschlag2026agglomerations} flagged the widening gap between
+filter-based and model-based BFS formation series through 2025, and
+\citet{tedeschi2026solopreneurs} interpreted that divergence as a
+solo-founder surge enabled by AI. Both observations are descriptive and
+national; I confirm both at the national level
+(Section~\ref{sec:meas}) and show in Section~\ref{sec:entry} that the
+implied entry response is absent at the differential-exposure level.
+
+% ===========================================================
+\section{A minimal model of AI and firm dynamics}\label{sec:theory}
+% ===========================================================
+
+The empirical analysis below documents a quiet entry margin alongside
+a moving within-firm reallocation margin. I provide a simple model
+consistent with these results. The setup is intended as an organizing device. 
+
+I follow the occupational-choice tradition of \citet{lucas1978size}
+and \citet{hopenhayn1992entry}. Agents of ability $z \sim G(z)$ either
+earn outside wage $w$ or pay $c$ to found a firm with prospective
+value $V(z) = z \cdot F(A, x)$, where $A$ is the cognitive input that
+AI cheapens and $x$ bundles the non-AI inputs to firm birth ---
+financing, demand, regulation, distribution, the non-automatable
+founder tasks. Entry iff $V(z) \geq w + c$, so the firm-birth rate is
+$E = 1 - G(z^*)$ with $z^* = (w+c)/F$, and
+\begin{equation}
+\frac{\partial E}{\partial \log A}
+\;=\; g(z^*) \cdot z^* \cdot s_A,
+\qquad
+s_A \equiv \frac{F_A \cdot A}{F},
+\label{eq:dE_dlogA}
+\end{equation}
+the entry response is proportional to $s_A$, the output elasticity of
+the AI input. With $F$ CES,
+$F = [\alpha A^{\rho_E} + (1-\alpha) x^{\rho_E}]^{1/\rho_E}$ and
+$\sigma_E = 1/(1-\rho_E)$, the effective share is
+$s_A(\sigma_E) = \alpha A^{\rho_E} / [\alpha A^{\rho_E} + (1-\alpha) x^{\rho_E}]$.
+
+The CES delivers a continuous reading: $s_A$ is small when
+inputs are complements ($\sigma_E < 1$) \emph{and} $x$ is the relatively
+scarce factor in productivity-adjusted units (or, more mechanically,
+when the AI weight $\alpha$ is small). A measured
+$\partial E / \partial \log A \approx 0$ is therefore not ``AI is
+irrelevant'' --- it is consistent with AI and the non-AI
+inputs to firm birth being complements and with the binding scarcity at
+founding being $x$, not cognitive capability. Because the response
+also loads on the threshold terms $g(z^*) z^*$, the result does not
+identify $\sigma_E$ or the binding factor on its own; it is consistent
+with, rather than a point identification of, the complements region of
+the CES.
+
+The model suggests, with one further elasticity, two incumbent-margin
+patterns. First, the complementarity that quiets the entry margin does
+not rule out task substitution inside existing firms; the relevant
+elasticity differs across margins. Inside an incumbent, output of a
+given task bundle combines the AI-enabled cognitive input with the
+routine labor already organized within the firm,
+$T(A, L) = [\theta A^{\rho_T} + (1-\theta) L^{\rho_T}]^{1/\rho_T}$,
+with $\sigma_T = 1/(1-\rho_T) > 1$; I read this as a within-firm
+task-allocation object rather than a full labor-market or product-demand
+model. Where founding is gated by scarce $x$ ($\sigma_E < 1$) but
+established firms can reorganize cognitive and routine tasks more freely
+($\sigma_T > 1$), AI substitutes for the routine tasks an incumbent can
+shed --- raising losses --- before it relaxes the constraint that would
+license expansion, so gains stay flat. The empirical signature is
+\emph{more} job losses in AI-exposed industries without a matching rise
+in gains --- the asymmetry I find in \S\ref{sec:cd}.
+
+Second, realized AI substitution need not move dynamism the same way
+that ex-ante exposure does. Ex-ante exposure captures \emph{potential}
+slack in $A$ that could be relaxed; realized substitution captures
+where $A$ is \emph{already} operating, concentrating in industry
+segments where the AI input has moved past the binding constraint and
+productivity gains accrue to incumbents rather than churning the
+establishment base. \S\ref{sec:sub} reports the opposite-sign result.
+
+A corollary: if $\partial E / \partial \log A \approx 0$ on the entry
+margin, the across-measure disagreement in $A$ that \S\ref{sec:meas}
+documents cannot be adjudicated by entry outcomes --- the test is
+uninformative about the ``right'' exposure index precisely because the
+channel it would run through is currently slack. The within-firm
+reallocation margin of \S\ref{sec:cd}, where the channel \emph{is}
+active, is where the four exposure constructs separate into distinct
+empirical fingerprints.
+
+% ===========================================================
+\section{Data and measurement}\label{sec:data}
+% ===========================================================
+
+The empirical workhorse is a panel that joins five exposure measures,
+two realized-use indices, and two BLS administrative outcome datasets,
+all on a common industry basis. This section describes each input, data
+processing steps, and --- where applicable ---data-availability constraints. 
+Construction code is in the replication archive; the cross-release 
+reconciliation that materially shifted the AEI results is 
+documented in detail in Appendix~\ref{app:aei}.
+
+\subsection{Ex-ante exposure measures}\label{sec:data:exante}
+
+I assemble four ex-ante AI exposure indices plus the
+published industry aggregation of one of them.
+
+\emph{Felten AIOE / AIIE.} I take SOC-level AIOE from the AIOE-Data
+GitHub release of \citet{felten2021occupational}. I also use the
+authors' own NAICS-4 industry aggregation (AIIE) as a benchmark to
+validate that my OEWS-weighted occupation-to-industry roll-up
+(Section~\ref{sec:data:agg}) reproduces theirs at NAICS-3---it does,
+with Pearson correlation 0.97.
+
+\emph{Brynjolfsson--Mitchell--Rock SML.} The openICPSR replication ships
+raw CrowdFlower rubric responses rather than a SOC-level SML index. I
+reconstruct the index faithfully per the data appendix: keep responses
+with \texttt{understand} $\geq 3$; drop rows with zero within-row
+variance; reverse items q22 and q23 (physical-task items, scored
+5 = most physical); take $qD = \max\{q15..q18\}$ as the data-intensity
+item; take the per-DWA median across respondents for each item; compute
+$\mathrm{SML}_{\mathrm{dwa}}$ as the mean of
+$\{q1\!-\!q14, q19\!-\!q23, qD\}$; map DWAs to tasks via the O*NET 30.0
+``Tasks to DWAs'' file; and roll tasks to occupations using the O*NET
+``Task Ratings'' Importance scale (IM/5 as the weight). The original
+used a circa-2017 O*NET vintage; using O*NET 30.0 is a current-vintage
+choice. Appendix~\ref{app:sml} documents the reconstruction step by step.
+
+\emph{Webb 2020.} I use the author's released exposure scores at the
+occ1990dd level, which carry separate pct\_AI, pct\_software and
+pct\_robot percentiles. To bring Webb to a common industry basis I
+crosswalk occ1990dd to SOC 2018 via the Autor--Dorn occ2010
+$\leftrightarrow$ occ1990dd file (vintage-matched to Webb's own
+ACS-2010 labor-supply weights), then via the Census 2010 $\to$ 2018
+occupation crosswalk to 2018 SOC. occ1990dd is coarser than SOC, so
+each Webb score maps to multiple SOCs at constant value; OEWS
+employment weights then perform the industry aggregation, as in
+Webb's own derivation of industry exposure. Coverage is 313 SOCs versus
+$\sim$830 for SOC-native measures, which I flag explicitly.
+
+\emph{Eloundou GPT exposure.} I use occupation-level
+$\beta = E1 + 0.5 \cdot E2$ from the openai/GPTs-are-GPTs replication,
+GPT-4 variant. O*NET-SOC codes are mapped to six-digit SOC by averaging
+across the detailed O*NET children.
+
+For each measure I standardize as a z-score within the measure
+$\times$ NAICS level.
+
+\subsection{Realized AI use: the Anthropic Economic Index}\label{sec:data:aei}
+
+The Anthropic Economic Index (AEI) is the most granular publicly
+available source of \emph{realized} AI use I am aware of. It maps
+anonymized Claude conversations onto O*NET tasks and occupations using
+the Clio privacy-preserving system. I utilize four Anthropic Economic 
+Index reports published between February 2025 and March 2026 at
+increasing geographic and dimensional detail. Pushed 
+through the OEWS employment-weighting pipeline of \S\ref{sec:data:agg}, the AEI 
+yields what is --- to my knowledge --- the first publicly available realized
+AI-use index at the U.S.\ industry level.\footnote{Earlier
+industry-level realized-use evidence (e.g.\ \citealt{bonney2024tracking}
+from the Census BTOS AI Supplement) reports firm-level adoption
+\emph{rates} by industry from survey responses, not a task-weighted
+usage intensity at the industry level. I qualify the claim as ``to
+my knowledge'' to leave room for proprietary or
+restricted-access constructions.}
+
+Cross-release comparisons of AEI need care. The same task string can
+map to different SOC codes across releases, producing apparent shifts
+in occupational and industry usage that do not reflect actual changes
+in Claude usage. Two reconciliation choices materially shape the
+substantive results.
+
+First, I drop the ``none'' and ``not\_classified'' task buckets and
+renormalize remaining task shares to sum to 100. These buckets account
+for 0.5\% of release-1 usage but 17\% of release-3 usage and roughly
+13\% of releases 4 and 5. Failing to drop them produces a spurious
+cross-release collapse in measured task usage.
+
+Second, I impose a single fixed task-to-SOC mapping --- O*NET 30.0 ---
+for every AEI release, rather than using each release's own shipped
+\texttt{onet\_task\_statements.csv}. The per-release files use
+different O*NET-SOC vintages: SOC-2010 in the 2025 reports, SOC-2018
+in the 2026 reports. Joining each release on its own statements
+inherits that drift and produces a Pearson correlation between 0.11
+and 0.98 across release pairs in the industry usage profile. With a
+single fixed map, cross-release profile correlation is between 0.73
+and 0.94 for all release pairs; substantive findings stabilize.\footnote{Anthropic's
+own reports illustrate the cross-release fragility this standardisation
+is designed to address. The September 2025 report
+\citep{anthropic2025geographic} emphasises a shift from augmentation-
+to automation-dominant Claude usage (49\% directive vs.\ 47\%
+augmentation), described as users ``entrusting AI with more
+autonomy''; the January 2026 report \citep{anthropic2026primitives}
+reports the opposite ordering four months later (45\% automation
+vs.\ 52\% augmentation). Anthropic acknowledges that the
+classification model changed across releases (Claude Sonnet
+3.5 $\to$ 3.7 $\to$ 4) and itself flags that this ``complicates direct
+comparison'': re-classifying the same September 2025 conversations
+under the prior model moves the headline directive share from 49\% to
+45\% (\citealp{anthropic2025geographic}, footnote~4), an effect it
+judges modest. That robustness check addresses only classifier drift.
+It does not account for the growth in the share of conversations
+classified as none / not\_classified ($\approx 0.5\%$ in release 1
+vs.\ $\sim 17\%$ in the September 2025 release vs.\ $\sim 13\%$ in the
+2026 releases, computed from the public HuggingFace files), nor for
+drift in the bundled O*NET task $\to$ SOC map between releases (the V3
+preprocessing script downloads O*NET 20.1, encoded against SOC-2010;
+later releases implicitly use SOC-2018) --- the two channels my
+reconciliation corrects, and the larger drivers of the cross-release
+instability documented above. Classifier drift itself is not
+correctable from the public files and is left as residual noise.}
+
+I separately build an AEI \emph{automation} share from the
+\texttt{onet\_task::collaboration} cross. Following the Anthropic
+taxonomy, automation $= \{\text{directive}, \text{feedback loop}\}$ and
+augmentation $= \{\text{learning}, \text{task iteration},
+\text{validation}\}$. Per-task automation share is the ratio of
+automation to (automation + augmentation) counts. The cross is
+published at the \emph{global} geography only, which I combine with the
+US task-usage mix to recover a US industry automation index. The
+honest caveat---task automation-mode is global-pooled; US industry
+variation comes from US usage and US employment composition---appears
+wherever I report automation results.
+
+\subsection{Outcomes}\label{sec:data:outcomes}
+
+\emph{Business Formation Statistics.} I take monthly BFS counts for
+business applications (BA), high-propensity applications (HBA),
+applications with planned wages (WBA), and projected business
+formations within four quarters (PBF4Q). The current vintage was
+restated to 2022 NAICS in the 2025 Annual Update.
+
+\emph{Business Employment Dynamics.} I parse the BLS flat-file
+directory into a quarterly industry panel covering 2000Q1--2025Q3.
+Outcomes are gross job gains and gross job losses at NAICS-3 and
+establishment births, establishment deaths, and the four job-flow
+components at the BLS supersector level. BLS does not publish
+establishment births and deaths below the supersector level---a
+disclosure constraint that limits the power available for the
+births/deaths results in Section~\ref{sec:cd}.
+
+\subsection{Common industry basis: OEWS-weighted aggregation}\label{sec:data:agg}
+
+I roll each occupation-level measure to NAICS sector and NAICS-3 by
+the same procedure: for each industry,
+\begin{equation}
+\textrm{exposure}_{\textrm{ind}} =
+\frac{\sum_{\textrm{soc}} \textrm{emp}(\textrm{soc}, \textrm{ind}) \cdot
+\textrm{exposure}(\textrm{soc})}
+{\sum_{\textrm{soc}} \textrm{emp}(\textrm{soc}, \textrm{ind})},
+\end{equation}
+using BLS OEWS M2025 detailed-occupation employment counts. The
+earlier M2018 vintage is retained as a robustness check
+(Appendix~\ref{app:rob:oews}). For BLS supersector aggregation, which the
+BED data force on the births/deaths outcomes, I employment-weight
+across the constituent NAICS-3 codes using the same OEWS-2025 weights.
+
+Published AIIE arrives on 2017 NAICS. I reconcile it to 2022 NAICS
+using the Census 2017 $\to$ 2022 NAICS concordance: each 2017
+NAICS-4's score is distributed across the 2022 NAICS-3 codes its
+six-digit children land in, weighted by child counts. Seventy-one
+NAICS-3 codes appear under both vintages (Pearson 0.99); a few codes
+(notably NAICS 325 Chemical Manufacturing, $+0.45$; NAICS 445 Food and
+Beverage Retailers, $+0.39$) move materially.
+
+\subsection{Data-availability constraints}\label{sec:data:constraints}
+
+Two constraints discipline the design.
+
+\emph{Public monthly BFS has no state $\times$ industry cells.} Census
+publishes US $\times$ NAICS-sector $\times$ month, state $\times$
+all-industry $\times$ month, and US $\times$ NAICS-3 $\times$ week, but
+no state $\times$ industry cells at any frequency in the public
+release. I therefore work nationally in the formal analysis. The
+annual Census Business Dynamics Statistics provides a state $\times$
+sector annual robustness layer.
+
+\emph{Public BED has no establishment births/deaths below
+supersector.} Establishment counts and the four job-flow components are
+published at NAICS-3 ($\sim$75 industries); establishment births and
+deaths are published only at the BLS supersector level (13
+industries). Section~\ref{sec:cd}'s analysis follows that grid.
+
+\emph{The AEI task $\times$ collaboration cross is global-only.} As
+noted above, this forces a global-pooled task automation share
+combined with US usage and US employment composition.
+
+% ===========================================================
+\section{Measurement: what the four indices measure}\label{sec:meas}
+% ===========================================================
+
+\subsection{What each construct actually measures}\label{sec:meas:agree}
+
+The cross-measure correlations at NAICS-3 in
+Table~\ref{tab:corr_naics3} (\S\ref{sec:intro}) display three
+distinct constructs sitting under one umbrella phrase. This section
+elaborates the constructs themselves, in the same construct-by-construct
+spirit as Table~\ref{tab:measure_guide}. The point is not that
+empiricists are unaware the measures differ --- careful applied work
+typically notes that they do --- but that the absence of explicit
+\emph{construct} labels means the three near-collinear capability-family
+indices can read as three independent votes in synthesis and
+robustness work when they are really one.
+
+\emph{The capability-based family (AIOE, AIIE, Eloundou).} These index
+exposure of cognitive, judgement-intensive work to advances in
+general AI capability. AIOE links O*NET abilities to forecasts of
+AI capability progress in nine application areas; AIIE is the
+OEWS-employment-weighted Felten industry aggregation; Eloundou applies
+an LLM-specific rubric to O*NET tasks and uses GPT-4 plus human
+raters. They share the same O*NET-side architecture and share an
+implicit prior that AI's near-term economic footprint runs through
+cognitive work with discretionary judgement. The 0.91--0.97
+correlation among them is the empirical expression of that shared
+construct, with the AIIE-AIOE correlation (0.97) also serving as a
+mechanical check on my OEWS-weighted roll-up against Felten's own.
+
+\emph{SML, the machine-learning-suitability measure.} SML asks
+whether a task fits the kinds of well-defined, predictable problems
+supervised machine learning is good at: tabular structure, clear
+input-output specification, large training-data availability. Its
+modest positive correlation with the capability family (0.47--0.51)
+reflects shared O*NET task structure; the partial-relatedness reflects
+that not all cognitive judgement work is predictable, and not all
+predictable work is cognitive.
+
+\emph{Webb, the patent-overlap measure.} Webb scores tasks by the
+textual overlap between O*NET task descriptions and patent claims.
+In my OEWS-weighted aggregation, Webb's industry exposure loads more
+heavily on technical and engineering industries than the
+capability-based family does; the patent-text origin of the measure
+plausibly explains the lean, although Webb does not himself frame
+the index that way. Its
+near-orthogonality to the capability family (0.04--0.15) is
+substantive --- it is a different construct, not a noisier version of
+the same construct --- and the Webb-SML negative correlation
+($-0.30$) is the empirical expression of two opposed priors about
+which kinds of work AI substitutes for: technical and engineering
+(Webb) versus routine and well-specified (SML). Webb is sometimes
+reported alongside Felten and Eloundou in robustness panels; the
+correlation structure indicates that doing so is closer to bringing in
+a different exposure construct than to checking the same one with a
+different instrument.\footnote{Webb's near-orthogonality is not an
+artifact of its thinner SOC coverage ($\sim$313 of $\sim$830 SOCs) or
+of the occ1990dd$\to$SOC aggregation. Restricting \emph{all} measures
+to Webb's common SOC support leaves Webb near-orthogonal to the
+capability family (Webb--AIOE $0.15$, Webb--Eloundou $0.13$) and
+negative on SML (Webb--SML $-0.37$); re-deriving Webb with a
+labour-supply-weighted (lswt2010) occ1990dd$\to$SOC collapse instead
+of the unweighted mean reproduces the baseline correlations to three
+decimals. See \texttt{code/webb\_sensitivity.py}.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/draft3_exposure_three_dims_naics3.png}
+\caption{Three dimensions of AI exposure at NAICS-3 (n=85).
+Capability-family mean (x), SML (y), Webb z-score (bubble area,
+shifted to non-negative). Color: 2-digit NAICS sector. The
+capability-family $x$ is a skip-NA mean across AIOE, AIIE, and
+Eloundou, so this figure includes NAICS-3 codes with partial
+capability-family coverage; Tables~\ref{tab:measure_guide} and
+\ref{tab:corr_naics3} use the full-coverage subset ($n = 79$)
+that has non-missing values on all five measures.}
+\label{fig:exposure_three_dims}
+\end{figure}
+
+Composition matters when reading the empirical results that follow.
+The top-25 NAICS-3 industries by capability-family z (AIOE) are
+concentrated in Information (6 of 25), Finance (5), and Health Care
+(3); the bottom-25 are concentrated in Agriculture, Transportation and
+Warehousing, Construction, and Accommodation/Food. AI-capability
+exposure covaries with structural features of the U.S.\
+professional-services economy, and any post-period coefficient on a
+capability-family measure picks up the differential trajectory of
+those sectors as well as anything genuinely AI-specific
+(\S\ref{sec:cd:caveats} returns to this). Throughout the paper, all
+exposure measures are standardized to mean zero and unit variance
+within each measure $\times$ NAICS level; coefficients should be read
+as the differential outcome per one standard deviation of the exposure
+measure.
+
+\S\ref{sec:cd} shows that the three constructs also map to distinct
+empirical fingerprints on the within-firm reallocation margin: the
+capability family loads on job losses; SML and Webb load on
+(reduced) job gains; the AEI automation share loads in the
+opposite-sign direction from capability on the supersector dynamism
+cross-section. Applied work that swaps one measure for another as a
+robustness check risks changing the dependent construct.
+
+\subsection{Descriptive context: the BFS series divergence}\label{sec:meas:bfs}
+
+The recent public conversation around AI and U.S.\ firm formation has
+centered on a national-level divergence in the BFS series.
+\citet{tedeschi2026solopreneurs} observes that total business
+applications have accelerated sharply since 2022 while the
+filter-based ``likely-employer'' high-propensity series (HBA) has not,
+interpreting the gap as a solo-founder surge.
+\citet{goldschlag2026agglomerations} flags a related gap between the
+filter-based HBA and the model-based projected-formations series
+(PBF4Q), with PBF ``surging'' while HBA stays flat.
+
+I confirm both descriptive patterns. The mean log-change across NAICS
+sectors from 2018--19 to 2023--24 is $+0.39$ for total BA, $+0.19$ for
+HBA, and $+0.15$ for PBF4Q. Total applications grew roughly 50\% off
+their pre-pandemic baseline; HBA and PBF only about 20\%.
+Cross-sectional correlations across sectors are nonetheless high:
+$\Delta$BA $\leftrightarrow$ $\Delta$HBA $= 0.86$,
+$\Delta$BA $\leftrightarrow$ $\Delta$PBF $= 0.75$,
+$\Delta$HBA $\leftrightarrow$ $\Delta$PBF $= 0.84$.
+
+In my specifications month fixed effects absorb the national-level
+shocks behind both observations, so the formal exposure-link tests of
+Section~\ref{sec:entry} are not redirected by either piece.
+
+% ===========================================================
+\section{Firm entry margin}\label{sec:entry}
+% ===========================================================
+
+\subsection{Empirical strategy}\label{sec:entry:strat}
+
+I work on the national US $\times$ NAICS-3 $\times$ month panel
+constructed from the weekly BFS NAICS-3 file (collapsed by summing
+weekly counts within calendar month). The panel spans 2018-01 to
+2025-12 and covers 79 NAICS-3 industries with full exposure coverage.
+The headline specification is two-way fixed effects with a
+continuous-treatment interaction:
+\begin{equation}
+\log Y_{it} = \alpha_i + \gamma_t + \beta \cdot (E_i \cdot \textrm{Post}_t)
++ \varepsilon_{it},
+\label{eq:twfe}
+\end{equation}
+where $Y$ is total business applications (BA---the only formation
+series the public BFS publishes at NAICS-3), $\alpha_i$ is a NAICS-3
+fixed effect, $\gamma_t$ is a calendar-month fixed effect, and
+$\textrm{Post}_t$ is one of two break indicators: post-ChatGPT
+($t \geq 2022\text{-}11$) or post-o3 ($t \geq 2025\text{-}04$).
+
+Standard errors are clustered by NAICS-3. With $\sim$75 clusters this
+is defensible but finite-sample, so I also report wild-cluster
+bootstrap (WCB) $p$-values (Rademacher weights, $B = 999$) computed
+via Frisch--Waugh--Lovell projection. I report a robustness column
+that drops 2020Q1--2021Q4 entirely.
+
+Because total applications (BA) is the only formation series the
+public BFS publishes at NAICS-3, the NAICS-3 panel is the
+most well-powered entry test. To check that the null is
+not an artifact of the BA outcome, I cross-check the two further
+series Census publishes---the filter-based high-propensity series
+(HBA) and the model-based projected-formations series (PBF4Q)---on
+the coarser US $\times$ NAICS-sector panel ($n = 19$ sectors), the
+finest grid at which all three outcomes are jointly available.
+Because that grid has only 19 clusters, the HBA and PBF4Q checks are
+correspondingly less powered than the NAICS-3 BA test and are best
+read as an outcome-robustness cross-check rather than as independent
+well-powered nulls.
+
+\subsection{Results}\label{sec:entry:results}
+
+\textbf{NAICS-3 panel ($n \approx 79$).} On the well-powered
+NAICS-3 panel, the differential-exposure interaction is
+indistinguishable from zero at both breaks. The post-o3 coefficients
+on the capability family are tiny---$+0.006$ (AIOE), $+0.004$ (AIIE),
+$+0.014$ (Eloundou) per standard deviation of exposure---and SML and
+Webb are likewise small ($-0.017$, $-0.005$); every cell has
+$p_{\textrm{wcb}} > 0.4$ under both breaks. These fall well below the
+design's minimum detectable effect
+(\S\ref{sec:entry:results} below; full table in
+Appendix~\ref{app:rob:mde}).
+
+\textbf{Sector outcome-robustness panel ($n = 19$).}
+Figure~\ref{fig:entry_outcomes} plots the coefficient on
+$(E_i \cdot \textrm{Post}_t)$ from the sector-level TWFE of
+equation~(\ref{eq:twfe}) (the coarser $n = 19$ panel, the only grid
+at which HBA and PBF4Q are available) across all five ex-ante
+exposure measures (AIOE, AIIE, Eloundou, SML, Webb), the three
+versions of new-business formation Census publishes (BA, HBA,
+PBF4Q), and both post-ChatGPT and post-o3 breaks: 30 cells in total.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/phase4c_entry_null_outcomes.png}
+\caption{Entry-margin null is invariant to outcome choice.
+Coefficient on $(E_i \cdot \textrm{Post}_t)$ from the
+\emph{sector-level} TWFE ($n = 19$ NAICS sectors) of
+equation~(\ref{eq:twfe}), across five ex-ante exposure measures
+(AIOE, AIIE, Eloundou, SML, Webb), the three versions of
+new-business formation Census publishes (BA, HBA, PBF4Q), and two
+break dates (post-ChatGPT, post-o3). Bars are WCB-implied 95\%
+intervals ($q^{*}_{\textrm{wcb}} \times$ cluster SE, where
+$q^{*}_{\textrm{wcb}}$ is the 95th percentile of the bootstrap
+$|t|$, so a bar excludes zero iff $p_{\textrm{wcb}} \leq 0.05$);
+color denotes WCB $p$-value as in Figure~\ref{fig:bed_coefplot}.
+No cell achieves $p_{\textrm{wcb}} \leq 0.05$.}
+\label{fig:entry_outcomes}
+\end{figure}
+
+At the sector level the post-o3 point estimates are numerically
+larger than the near-zero NAICS-3 estimates above---a coarser
+cross-section with only 19 clusters---but the differential-exposure
+effect is essentially identical across BA, HBA, and PBF4Q and, as the
+next paragraph shows, remains statistically indistinguishable from
+zero under WCB: the post-o3 coefficient on AIOE is $+0.093$ for
+BA, $+0.107$ for HBA, $+0.092$ for PBF4Q; the AIIE counterparts
+are $+0.096$, $+0.097$, $+0.094$; Eloundou gives $+0.076$, $+0.079$,
+$+0.084$. SML and Webb are smaller, with Webb changing signs across
+outcomes. The national-level BA-vs-HBA-vs-PBF level divergence
+emphasized by \citet{tedeschi2026solopreneurs} and
+\citet{goldschlag2026agglomerations} is large but is absorbed
+by the month fixed effects. Whether one runs the test on total
+applications, the filter-based likely-employer series, or the
+model-based projected-formations series, AI exposure does not
+predict differential business-application growth at the industry
+level. The drop-pandemic robustness check at the sector
+specification (\S\ref{app:rob:sector}) moves the analogous
+coefficients by less than $0.01$, ruling out a 2020--21 driver.
+
+The minimum detectable effect of the NAICS-3 TWFE at 80\% power and
+a two-sided 5\% test is on the order of 4--10 percent per standard
+deviation of exposure (varying by measure and break, computed from
+cluster SE in Appendix~\ref{app:rob:mde}); the realized NAICS-3
+coefficients are under $2\%$ per SD on every cell---below the lower
+edge of that band, and several-fold below it for most cells. The MDE
+is a power statement, not a formal equivalence test: it says the
+design would have detected a $4$--$10\%$ effect with $80\%$
+probability, and the realized estimates fall short of even its lower
+bound. On that reading the null is precise relative to economically
+meaningful effects, not merely statistically insignificant. The larger sector-level ($n = 19$) point estimates
+(AIOE $\times$ post-o3 $\times \log(BA)$ $\beta = +0.093$, cluster
+$p \approx 0.04$, $p_{\textrm{wcb}} \approx 0.11$) sit inside that
+coarser panel's much wider MDE band and likewise fail to reject
+under WCB, so the two grids deliver the same reading.
+
+\subsection{Realized AI use vs ex-ante exposure}\label{sec:entry:horserace}
+
+Realized AI use, as measured by Anthropic's AEI, tells a story
+consistent with the ex-ante measures. Because the AEI is published
+as irregular snapshots rather than a panel, I cannot run the TWFE specification of
+equation~(\ref{eq:twfe}) on the AEI itself. Instead, I construct a
+cross-sectional regression of the clean pre$\to$post $\Delta\log(BA)$ on 
+the AEI and on each of the four ex-ante measures, separately. No measure
+--- realized AEI usage, the AEI automation share, or any of the
+four ex-ante indices --- explains as much as one percent of the
+cross-industry variation in entry growth.
+
+\subsection{Interpretation}\label{sec:entry:interp}
+
+Read through the model of Section~\ref{sec:theory}, the
+entry-margin null is consistent with a low effective AI share at the
+entry margin: the AI input is complementary to the non-AI inputs to
+firm birth ($\sigma_E < 1$) and the binding scarcity at founding is
+something other than cognitive capability. The model does not
+identify $\sigma_E$ or the binding factor without further structural
+assumptions. The model is silent on which component of $x$
+binds---financing, demand, regulation, distribution, or the
+non-automatable founder tasks; the result is silent on whether
+AI will ever move firm birth. The result is not silent on what to
+expect next: the same complementarity that produces a quiet entry
+margin predicts an active incumbent reallocation margin
+(Section~\ref{sec:cd}).
+
+% ===========================================================
+\section{Industry job flows: BED evidence}\label{sec:cd}
+% ===========================================================
+
+Where the entry-margin tests produced a tight null, the same TWFE
+methodology applied to BLS Business Employment Dynamics
+establishment-level job flows produces several statistically detectable
+patterns and shows the four exposure constructs of \S\ref{sec:meas}
+separating into distinct empirical fingerprints. 
+
+\subsection{Milestones, design, and breaks}\label{sec:cd:strat}
+
+\textbf{Milestones of interest.} I test for differential exposure
+responses around two dates: the November 2022 release of ChatGPT 3.5,
+the moment a frontier LLM first reached mass-market consumer use; and
+the April 2025 release of OpenAI's o3, which independent assessments
+treat as a meaningful step change in long-horizon agentic capability.
+METR's measurement of model task-completion horizons identifies a
+sharp acceleration around the o3 release \citep{metr2025longtasks},
+and ARC Prize Foundation reports o3 as the first system to materially
+exceed prior baselines on ARC-AGI-Pub \citep{arcprize2024o3}.
+
+\textbf{Specification.} I parse the BLS BED flat-file directory into a
+quarterly industry panel covering 2018Q1--2025Q3. The specification
+mirrors equation~(\ref{eq:twfe}), with separate industry and
+quarter fixed effects ($\alpha_i + \gamma_t$) and the interaction
+$E_i \cdot \textrm{Post}_t$.
+At NAICS-3 ($\sim$75 clusters) outcomes are $\log(\textrm{gains})$,
+$\log(\textrm{losses})$, and
+$\log(\textrm{churn} = \textrm{gains} + \textrm{losses})$. At
+supersector ($n = 13$) outcomes add $\log(\textrm{estab births})$ and
+$\log(\textrm{estab deaths})$. Standard errors are clustered by
+industry; wild-cluster bootstrap $p$-values use Rademacher weights,
+$B = 999$, FWL projection.
+
+\subsection{NAICS-3 job flows: headline pattern and break-date
+robustness}\label{sec:cd:naics3}
+
+Table~\ref{tab:bed_naics3} reports the full battery with cells 
+achieving $p_{\textrm{wcb}} \leq 0.05$ bolded. Standard errors 
+are clustered by NAICS-3.
+
+\begin{table}[htbp]
+\centering
+\caption{Differential post-AI BED job-flow response by industry
+exposure. NAICS-3 panel TWFE on the 75-industry BED panel.
+$\hat\beta$ on $(E_i \cdot \textrm{Post}_t)$; $p_{\textrm{wcb}}$ in
+brackets, Rademacher $B=999$. Exposure measures z-scored within each
+measure $\times$ NAICS-3. Bold = $p_{\textrm{wcb}} \leq 0.05$.
+\emph{Estimation samples by measure:} AIOE, Eloundou, SML, and Webb
+on $n_{\textrm{clusters}} = 72$ ($n_{\textrm{obs}} = 2{,}232$); AIIE
+on $n_{\textrm{clusters}} = 67$ ($n_{\textrm{obs}} = 2{,}077$). AIIE
+drops five NAICS-3 codes (327, 484, 517, 523, 531) under the 2017
+$\to$ 2022 NAICS reconciliation; see Appendix~\ref{app:rob:aiie}.
+The AIIE and AIOE coefficients are within 0.001 of each other in
+every cell, consistent with the 0.97 cross-measure correlation, so
+the differential cluster count does not affect substantive
+interpretation.}
+\label{tab:bed_naics3}
+\small
+\begin{tabular}{l rrrrr}
+\toprule
+& \multicolumn{5}{c}{Ex-ante exposure measure} \\
+\cmidrule(lr){2-6}
+Outcome $\times$ break & AIIE & AIOE & Eloundou & SML & Webb \\
+\midrule
+\multicolumn{6}{l}{\textit{Post-ChatGPT (2022Q4+)}} \\
+$\log(\textrm{gains})$
+ & \textbf{+.040} & \textbf{+.040} & +.024 & $-.013$ & $-.012$ \\
+ & [\textbf{.010}] & [\textbf{.010}] & [.071] & [.474] & [.454] \\
+$\log(\textrm{losses})$
+ & +.029 & +.029 & +.047 & +.019 & $-.010$ \\
+ & [.190] & [.153] & [.059] & [.266] & [.456] \\
+$\log(\textrm{churn})$
+ & \textbf{+.035} & \textbf{+.035} & \textbf{+.037} & +.002 & $-.009$ \\
+ & [\textbf{.030}] & [\textbf{.020}] & [\textbf{.029}] & [.901] & [.470] \\
+\midrule
+\multicolumn{6}{l}{\textit{Post-o3 (2025Q2+)}} \\
+$\log(\textrm{gains})$
+ & +.002 & +.001 & $-.012$ & \textbf{$-.044$} & \textbf{$-.058$} \\
+ & [.928] & [.965] & [.552] & [\textbf{.032}] & [\textbf{.005}] \\
+$\log(\textrm{losses})$
+ & \textbf{+.065} & \textbf{+.066} & \textbf{+.053} & +.032 & +.007 \\
+ & [\textbf{.002}] & [\textbf{.004}] & [\textbf{.007}] & [.201] & [.778] \\
+$\log(\textrm{churn})$
+ & \textbf{+.042} & \textbf{+.044} & +.025 & +.003 & $-.031$ \\
+ & [\textbf{.018}] & [\textbf{.014}] & [.133] & [.858] & [.055] \\
+\bottomrule
+\end{tabular}\\[4pt]
+\footnotesize \emph{Reading the table.} The AI-capability cluster
+(AIIE/AIOE/Eloundou) load positively on $\log(\textrm{losses})$
+post-o3 and positively on $\log(\textrm{gains})$ post-ChatGPT, with
+losses dominating after o3. The displacement cluster (SML, Webb) loads
+significantly negatively on $\log(\textrm{gains})$ post-o3 with no
+matching response on losses. AIOE/AIIE/Eloundou correlate at
+0.91--0.97 at NAICS-3 (Table~\ref{tab:corr_naics3}); their concordant
+signs and magnitudes should be read as one piece of evidence rather
+than three. The drop-2020Q1--2021Q4 robustness column (Appendix~\ref{app:rob:pandemic})
+moves each coefficient by less than 0.01 except for the supersector
+establishment-births results discussed in Section~\ref{sec:cd:super}.
+\end{table}
+
+Figure~\ref{fig:bed_coefplot} plots the coefficient on each measure
+$\times$ break $\times$ outcome cell with WCB-implied 95\% interval
+bars, color-coded by WCB $p$-value. The four-channel separation is
+visible at a glance: the AI-capability cluster (AIIE, AIOE, Eloundou)
+lights up red and dark blue on losses and churn; the labor-displacement
+cluster (SML, Webb) lights up on gains, with the opposite sign.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/phase6b_panel_coefplot_naics3.png}
+\caption{BED panel TWFE: differential post-AI dynamism by NAICS-3
+industry exposure. Each cell reports the $\hat\beta$ from
+$\log Y_{it} = \alpha_i + \gamma_t + \beta \cdot (E_i \cdot
+\textrm{Post}_t) + \varepsilon_{it}$ with WCB-implied 95\% interval
+bars ($q^{*}_{\textrm{wcb}} \times$ cluster SE, where
+$q^{*}_{\textrm{wcb}}$ is the 95th percentile of the bootstrap
+$|t|$, so a bar excludes zero iff $p_{\textrm{wcb}} \leq 0.05$).
+color denotes WCB $p$-value (red $\leq 0.01$; dark blue
+$0.01$--$0.05$; light blue $0.05$--$0.10$; grey $> 0.10$). NAICS-3 BED
+panel: 75 industries; estimation clusters $= 72$ for AIOE, Eloundou,
+SML, Webb, and $= 67$ for AIIE (Appendix~\ref{app:rob:aiie}).
+$B = 999$ Rademacher bootstrap.}
+\label{fig:bed_coefplot}
+\end{figure}
+
+Industries with a high degree of exposure per the capability-based
+family of metrics (AIOE / AIIE / Eloundou) show
+significantly more job losses post-o3 without a matching rise in
+gains. Read through the organizing CES of \S\ref{sec:theory} this is
+the signature one would expect if the AI input substitutes for tasks
+an incumbent can shed (raising losses) before relaxing the constraint
+that would license expansion. \S\ref{sec:cd:caveats} flags equally
+consistent macro readings that the design cannot rule out.
+
+However, SML and Webb exposure are associated with statistically
+significant reductions in job gains post-o3 and neutrally on losses.
+This is more consistent with AI displacing labor via a hiring-slowdown.
+
+\textbf{Break-date robustness.} A natural worry is that o3 was
+ex-post selected and that the post-o3 BED coefficients reflect data
+mining rather than a model-related capability shift. To probe this I
+re-estimate the headline TWFE replacing the post-o3 indicator with
+four counterfactual break indicators at 2023Q2, 2023Q4, 2024Q2, and
+2024Q4 --- each well before the actual o3 release. Results are reported
+in (Appendix~\ref{app:rob:breaks}).
+
+On $\log(\textrm{losses})$, the capability-family coefficient
+is largest in magnitude and lowest in $p_{\textrm{wcb}}$ at the real
+o3 break ($\beta \approx 0.06$, $p_{\textrm{wcb}} \leq 0.01$ for
+AIIE, AIOE, Eloundou), but two of the four earlier dates (2023Q2,
+2024Q2) are also significant at conventional levels
+($\beta \approx 0.04$, $p_{\textrm{wcb}} \approx 0.02$). Capability-
+exposed industries have been on a steady positive-losses trajectory
+through the post-ChatGPT period; the post-o3 coefficient is the
+largest realization of that trajectory.
+
+What is distinctive to the o3 window is the gains-losses
+asymmetry. On $\log(\textrm{gains})$ the capability-family
+coefficient is \emph{positive} at every earlier counterfactual date
+($\beta \approx +0.02$ to $+0.03$, often $p_{\textrm{wcb}} < 0.05$)
+and \emph{vanishes} at the real o3 ($\beta \approx 0.001$,
+$p_{\textrm{wcb}} > 0.9$). The labor-displacement indices move the
+opposite way, reaching their most-negative gains coefficient at the
+real o3 break (Webb $\beta = -0.058$, $p_{\textrm{wcb}} = 0.008$ at
+o3, vs.\ $\geq -0.037$ and $p_{\textrm{wcb}} \geq 0.027$ at all four
+earlier dates). So while each margin individually shows a longer
+post-ChatGPT trajectory, the asymmetry --- capability gains
+flatlining while capability losses intensify, displacement gains
+hitting their lowest --- is the uniquely o3-period signature.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/phase7_placebo_breaks.png}
+\caption{Break-date robustness. Each panel reports $\hat\beta$ on
+$(E_i \cdot \textrm{Post}_t)$ where Post is the indicator for one of
+four counterfactual break dates (2023Q2, 2023Q4, 2024Q2, 2024Q4)
+within the post-ChatGPT period or the real o3 break (2025Q2). Error
+bars are WCB-implied 95\% intervals ($q^{*}_{\textrm{wcb}} \times$
+cluster SE); vertical dashed line separates
+counterfactual dates from the real o3 break. \emph{Top:} log gross
+job gains. \emph{Bottom:} log gross job losses. The uniquely
+o3-period pattern is the gains--losses asymmetry: capability-family
+gains coefficients flatten to zero only at the real o3 while losses
+peak there; SML/Webb gains coefficients are most negative at o3.}
+\label{fig:bed_placebo}
+\end{figure}
+
+Event-time estimates (Figure~\ref{fig:bed_event_study}) display the
+same trajectories quarter by quarter, with the 2018Q1--2019Q4 period
+as the reference. Pre-pandemic coefficients hover at zero by
+construction; the 2020Q1--2021Q4 pandemic window (shaded) shows
+industry-differential noise that month fixed effects in the headline
+specification cannot absorb in interaction terms (this is the
+mechanism the drop-2020Q1--2021Q4 robustness column in
+Appendix~\ref{app:rob:pandemic} controls for). Post-ChatGPT coefficients track
+the same break-date pattern as the table above: AIOE's gains
+coefficient climbs through 2023 and
+falls back to zero through the o3 window; AIOE's losses coefficient
+climbs steadily through the entire post-ChatGPT period and peaks in
+the o3 window; SML and Webb gains coefficients trend modestly negative
+through the post period and reach their most-negative readings near
+o3.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/phase7_event_studies_bed.png}
+\caption{Event studies around ChatGPT (Nov 2022), NAICS-3 BED panel
+TWFE. Each panel reports event-time $\hat\beta_k$ on
+$(E_i \cdot \mathbf{1}[\textrm{event quarter} = k])$ with
+$\pm 1.96 \times$ cluster SE bars; reference period is 2018Q1--2019Q4
+(event time $-19$ to $-12$), the clean pre-pandemic baseline.
+The 2020Q1--2021Q4 pandemic window (shaded) shows industry-differential
+noise. The o3 break (event time $+10$, 2025Q2) is marked. Top row:
+AIOE on gains (left) and losses (right). Bottom row: Webb (left) and
+SML (right) on gains.}
+\label{fig:bed_event_study}
+\end{figure}
+
+\subsection{Interpretation and caveats}\label{sec:cd:caveats}
+
+Restating the empirical fingerprint of
+each exposure construct on the NAICS-3 BED job-flow margin: the
+capability-based family (AIOE, AIIE, Eloundou) loads on a
+within-firm reallocation channel --- log losses $\uparrow$
+($\beta \approx +0.05$ to $+0.07$, $p_{\textrm{wcb}} \leq 0.01$,
+post-o3) and log churn $\uparrow$ --- while SML and Webb load on
+a hiring-slowdown / labor-displacement channel --- log gains
+$\downarrow$ ($\beta \approx -0.04$ to $-0.06$, $p_{\textrm{wcb}} \leq
+0.05$, post-o3) with little response on losses. The different metrics
+pick up different industry variation, so a researcher swapping one for
+another as a robustness check risks changing the dependent
+construct. (The establishment-dynamism margin, where the capability and
+realized-automation measures separate, is taken up in
+\S\ref{sec:sub}.)
+
+The reallocation reading offered
+above is consistent with the data but is not the only consistent
+reading, and the panel TWFE design does not isolate AI from several
+concurrent macro forces.  U.S. interest-rate policy, post-pandemic 
+normalization, and tech-sector employment cycles are all plausible 
+alternative causal factors that could explain the observed patterns.
+Disentangling these factors would require additional data and 
+identification strategies beyond the scope of this paper.
+
+I report the BED coefficients because they are tight, because the
+break-date pattern in \S\ref{sec:cd:naics3} is internally informative
+about when the differential opened, and because the
+construct-separation result (capability vs.\ SML/Webb vs.\ AEI
+automation) is robust to whatever generates the absolute level of
+the reallocation. I do not read them as an estimate of
+``the'' AI effect on U.S.\ job flows. My reading is that this is
+a space to watch moving forward for additional evidence for the 
+impact of frontier AI on labor markets. Notably, the viral diffusion of agentic coding
+tools (e.g., Claude Code and Codex) accelerated sharply
+towards the end of 2025 --- a moment that sits outside the
+BED window studied here (the latest available data is for 2025Q3). 
+
+% ===========================================================
+\section{Ex-ante potential vs realized automation}\label{sec:sub}
+% ===========================================================
+
+Sections \ref{sec:entry}--\ref{sec:cd} treated ex-ante exposure as the
+regressor. I now ask whether \emph{realized} AI use moves U.S.\
+business dynamics the same way ex-ante \emph{potential} does. First I
+show that \emph{high-usage} industries exhibit dynamics similar to the
+capability-exposed metrics. However, \emph{high-automation} industries 
+do not: on both margins, realized AI substitution runs in the
+opposite direction from capability-based exposure. Capability
+predicts \emph{more} reallocation, realized substitution \emph{less}. I
+examine the relationship between realized AI usage and BED job flows
+in \S\ref{sec:sub:naics3} and the relationship between realized AI 
+and establishment dynamism in \S\ref{sec:cd:super}.
+
+\subsection{Job flows}\label{sec:sub:naics3}
+
+The AEI usage intensity and automation share are
+time-invariant industry z-scores available at NAICS-3, so they enter
+the Section~\ref{sec:cd} panel in the same manner as the ex-ante measures do ---
+equation~(\ref{eq:twfe}) on $\log$ gross gains, losses, and churn, SE
+clustered by NAICS-3 ($\approx$72 clusters), WCB inference. 
+
+Figure~\ref{fig:sub_naics3} updates the results of \S\ref{sec:cd:naics3} 
+to include AEI metrics.  It reports the post-o3 coefficients for the two
+occupation focused capability-metrics (AIOE and Eloundou). The four metrics
+agree that gross gains are flat (that is, none are statistically distinct
+from zero).  However, on $\log$ losses, capability exposure is positive
+and significant (AIOE $\beta = +0.066$, $p_{\textrm{wcb}} = 0.004$;
+Eloundou $+0.053$, $p_{\textrm{wcb}} = 0.007$) while the AEI automation
+share is negative and significant ($\beta = -0.046$,
+$p_{\textrm{wcb}} = 0.023$). On $\log$ churn the same opposition holds
+(AIOE $+0.044$, $p_{\textrm{wcb}} = 0.014$; AEI automation $-0.045$,
+$p_{\textrm{wcb}} = 0.002$). Notably, the AEI usage intensity metric 
+is not significant on any margin. It is specifically the
+\emph{automation} share --- where Claude is automating rather than
+merely being used --- that runs against capability.\footnote{Dropping
+2020Q1--2021Q4 leaves the pattern intact ($\log$ losses: AIOE $+0.059$,
+$p_{\textrm{wcb}} = 0.008$ vs AEI $-0.048$, $p_{\textrm{wcb}} = 0.024$;
+$\log$ churn: AIOE $+0.033$ vs AEI $-0.042$, $p_{\textrm{wcb}} = 0.003$).} I
+attribute this to the observation noted in the Introduction: automation
+rates are /emph{higher} in the industries with lower overall usage. 
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/phase8_coefplot_naics3.png}
+\caption{The realized AEI automation share runs opposite to capability
+exposure on the powered NAICS-3 job-flow panel. Post-o3 coefficient on
+$(E_i \cdot \textrm{Post}_t)$ from the Section~\ref{sec:cd} TWFE
+($\log$ gross job gains / losses / churn; $\approx$72 NAICS-3 clusters),
+for capability exposure (AIOE, Eloundou; red) and realized AEI
+(usage, automation share; blue). Bars are WCB-implied 95\% intervals
+($q^{*}_{\textrm{wcb}} \times$ cluster SE; exclude 0 iff
+$p_{\textrm{wcb}} \leq 0.05$).}
+\label{fig:sub_naics3}
+\end{figure}
+
+\subsection{Establishment dynamism at supersector level}\label{sec:cd:super}
+
+Capability exposure and the realized AEI automation share also run in
+opposite directions on the level of establishment dynamism, though
+the data available supports only a suggestive test. Establishment births and
+deaths in the BED are published only at the BLS supersector level
+($n = 13$). For capability exposure, post-ChatGPT coefficients on
+$\log(\textrm{estab births})$ are directionally positive in the full
+sample (AIOE $\beta = +0.032$, AIIE $+0.027$, Eloundou $+0.017$) and
+clear significance once the pandemic window is dropped (AIOE $+0.058$,
+$p_{\textrm{wcb}} = 0.008$; AIIE $+0.054$, $p_{\textrm{wcb}} = 0.013$;
+Eloundou $+0.044$, $p_{\textrm{wcb}} = 0.016$) --- the 2020--21 birth
+surge was concentrated enough to mask the signal at 13-cluster
+resolution. I would not weight this heavily without finer-NAICS births
+data, which a researcher with restricted Census Longitudinal Business
+Database access could supply.
+
+Figure~\ref{fig:cap_vs_sub} places the two supersector cross-sections
+side by side on $\Delta\log(\textrm{estab births})$, 2024--25 vs.\
+2018--19. The supersectors that capability
+exposure positively predict (slope $+0.090$, $R^2 = 0.39$, AIOE) are
+the ones the realized AEI automation share \emph{negatively}
+predicts (slope $-0.106$, $R^2 = 0.54$). One of the most-used ex-ante
+constructs and the most granular available realized-use construct
+deliver opposite-sign readings of how AI maps to U.S.\ establishment
+dynamism over 2018--2025.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/draft3_capability_vs_automation_supersector.png}
+\caption{Capability exposure and the realized AEI automation share point
+opposite directions on the supersector establishment-birth cross-section. Both
+panels plot $\Delta\log(\textrm{estab births})$, 2024--25 vs.\
+2018--19, by BLS supersector ($n = 12$; Utilities drops on a
+zero-value-window filter). \emph{Left:} OEWS-weighted AIOE
+(capability-based exposure) on the horizontal axis, slope $+0.090$,
+$R^2 = 0.39$. \emph{Right:} OEWS-weighted AEI automation share
+on the horizontal axis, slope
+$-0.106$, $R^2 = 0.54$.}
+\label{fig:cap_vs_sub}
+\end{figure}
+
+\subsection{Interpreting diverging patterns for AI exposure \&
+realized automation}\label{sec:sub:reading}
+
+Why the specification finds opposing results using the AEI automation 
+metric vs capability exposure is a puzzle. The simplest explanation 
+is a selection effect. As noted above, the AEI usage and automation 
+metrics are negatively correlated at the industry-level (a finding 
+that echoes Anthropic’s note that they are also negatively correlated 
+geographically). It is possible that industries with high capability 
+exposure use AI in more exploratory and augmentative ways, driving 
+down the automation score via a denominator effect.  
+
+The model built in \S\ref{sec:theory} also offers a reading. Its 
+incumbent margin turns on the within-firm task-substitution elasticity 
+$\sigma_T$. If managers perceive industry tasks to have a high degree 
+of overlap with AI’s capabilities ($\sigma_T > 1$), that could raise 
+the expectation that employees should do more with less, leading firms 
+to reduce total headcount. However, industries with a relatively high 
+realized automation share may take advantage of the opportunity to 
+delegate some tasks to artificial intelligence by freeing employees 
+to focus on other, more productive tasks ($\sigma_T < 1$), so realized 
+automation coincides with steadier employment rather than churn. In 
+other words, there may be heterogeneity in $\sigma_T$, and the two 
+metrics sort industries onto opposite sides of $\sigma_T = 1$. If 
+this is the case, then it is a funny quirk of terminology that AI 
+“automation” in practice looks to have encapsulated the more 
+complementary set of tasks.
+
+As on the entry margin, the data are \emph{consistent with} this 
+reading rather than identifying it --- the selection account above 
+and the macro confounds of \S\ref{sec:cd:caveats} remain equally 
+admissible, so I report the contrast as suggestive.
+
+
+% ===========================================================
+\section{Conclusion}\label{sec:conclusion}
+% ===========================================================
+
+I set out to test whether the proliferating literature of ``AI
+exposure'' indices predicts ex-post U.S.\ business dynamics, and
+whether ex-ante prediction agrees with realized AI use. The exercise
+produces a measurement contribution, an entry-margin null, and a
+job-flow contribution on which ex-ante potential and realized
+automation point opposite ways.
+
+The measurement contribution is that the four canonical ex-ante AI
+exposure indices are not interchangeable at the industry level. The
+indices detect \emph{different channels of disruption}: the
+capability-based family identifies industries where job losses and
+churn have elevated post-o3 (and where supersector establishment births
+have modestly risen); the SML machine-learning-suitability measure and
+the Webb patent-overlap measure identify industries where hiring has
+slowed; and the AEI realized-substitution measure identifies industries
+where today's Claude use is concentrating --- the same set in which job
+losses and churn have moved \emph{opposite} to the capability signal on
+the powered NAICS-3 panel (\S\ref{sec:sub:naics3}). Applied work that
+swaps one measure for another as a robustness check risks changing 
+the dependent construct.
+
+The null contribution is on the entry margin. AI exposure does not
+predict differential business-application growth at the U.S.\
+industry level around either break, under either cluster-robust or
+WCB inference, and the null is tight (estimated effects within
+$\pm 2\%$ per standard deviation of exposure against a $4$--$10\%$
+design MDE) and robust to using BA, HBA, or PBF4Q as the dependent
+variable. Realized Claude use predicts entry no better than ex-ante
+exposure. Read through the organizing CES of \S\ref{sec:theory}, the
+null is consistent with a binding constraint on firm birth that is
+not cognitive capability --- plausibly financing, demand, regulation,
+or the non-automatable founder tasks --- and with that constraint
+not yet being relaxed by either ex-ante AI potential or ex-post AI
+substitution.
+
+The industry job-flow contribution is suggestive rather than
+banner. In panel TWFE on the BLS BED, capability-based exposure is
+associated with elevated log gross job losses in exposed industries
+post-o3 while doing little or nothing to log gross job gains; SML and
+Webb are associated with significantly reduced log gains post-o3.
+Break-date robustness shows the post-o3 losses coefficient is the
+largest realization of a post-ChatGPT trajectory rather than a clean
+discontinuity at o3, and the gains--losses \emph{asymmetry} is the
+distinctive o3-period pattern. On that same panel, the realized AEI
+automation share runs significantly \emph{opposite} to capability exposure
+--- post-o3 losses and churn fall where capability raises them --- so
+ex-ante potential and ex-post substitution disagree in sign, a contrast
+that holds at NAICS-3 under WCB inference, not only across the twelve
+aggregated supersectors. The reading is consistent with an AI-driven
+within-firm reallocation but does not isolate it from concurrent
+interest-rate, post-pandemic, or white-collar-cyclicality forces
+(\S\ref{sec:cd:caveats}). It is a watch-this-space finding to re-test as
+the next BED vintage publishes.
+
+Three implications follow for what an empirically disciplined
+AI-and-labor literature should do next. \emph{First}, the choice of
+exposure measure should be motivated by the \emph{channel of
+disruption} the empiricist wants to detect, not picked from the index
+shelf as a robustness check. \emph{Second}, in the data so far, AI's
+first detectable differential footprint on U.S.\ business dynamics is
+in industry-level gross job flows rather than at the new-business
+margin. The
+\citet{tedeschi2026solopreneurs} solopreneur reading is descriptively
+right at the national level and consistent with my entry null; it
+does not contradict the within-firm reading because the two operate on
+different margins. \emph{Third}, the contemporaneous AEI data permit
+a realized-vs-potential horse race that ex-ante exposure alone cannot
+run, and the resulting opposite-sign result --- the automation share predicts
+\emph{less} dynamism where capability predicts \emph{more} --- is
+deliberate, novel, and warrants further attention.
+
+Three extensions are immediate: BLS-BED establishment births and
+deaths at NAICS-3 detail (currently unpublished) or the
+restricted-access Census LBD equivalent; the longer post-o3 window in
+the next BED vintage; and a state $\times$ industry analysis once any
+of the restricted-access files supports it. The first clean
+post-treatment BED quarter following the December-2025 agentic-coding
+diffusion publishes in mid-October 2026; the framework here is the
+natural monitor for that release.
+
+\bigskip
+\noindent\emph{Note on assistive AI.} Large language models were used
+as coding and data-assembly assistants in constructing the replication
+pipeline (crosswalks, panel construction, regression and bootstrap
+implementations, figure code). I selected the research design,
+verified outputs, made all interpretation decisions, and wrote the
+paper. The replication archive documents all generated code and
+intermediate data products.
+
+% ===========================================================
+\appendix
+\titleformat{\section}
+  {\normalfont\Large\bfseries}{Appendix~\thesection:}{0.6em}{}
+% ===========================================================
+
+\clearpage
+% Appendix A set ragged-right (left-aligned) so long file-path \texttt
+% blocks do not overrun the right margin; scoped to A only.
+\begingroup
+\raggedright
+\input{appendix_A_robustness_and_data}
+\endgroup
+\clearpage
+\input{appendix_B_robustness}
+\clearpage
+\input{appendix_C_exposure_zscores}
+
+\clearpage
+% ===========================================================
+\begin{thebibliography}{99}
+% ===========================================================
+
+\bibitem[ARC Prize(2024)]{arcprize2024o3}
+ARC Prize Foundation (2024). ``OpenAI o3 Breakthrough High Score on
+ARC-AGI-Pub.'' Blog post, December 20.
+\url{https://arcprize.org/blog/oai-o3-pub-breakthrough}.
+
+\bibitem[METR(2025)]{metr2025longtasks}
+Model Evaluation \& Threat Research (METR) (2025). ``Measuring AI
+Ability to Complete Long Tasks.'' Blog post, March 19.
+\url{https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/}.
+
+\bibitem[Anthropic(2025a)]{handa2025economic}
+Handa, K., A.~Tamkin, M.~McCain, S.~Huang, E.~Durmus, S.~Heck,
+J.~Mueller, J.~Hong, S.~Ritchie, T.~Belonax, K.~K.~Troy,
+D.~Amodei, J.~Kaplan, J.~Clark, and D.~Ganguli (2025). ``Which
+Economic Tasks are Performed with AI? Evidence from Millions of
+Claude Conversations.'' arXiv:2503.04761. Anthropic Economic Index
+Report 1.
+
+\bibitem[Anthropic(2025b)]{anthropic2025geographic}
+Appel, R., P.~McCrory, A.~Tamkin et al.\ (2025). ``Anthropic
+Economic Index Report: Uneven Geographic and Enterprise AI Adoption.''
+Anthropic, September 15.
+
+\bibitem[Anthropic(2026a)]{anthropic2026primitives}
+Appel, R., M.~Massenkoff, P.~McCrory et al.\ (2026). ``Anthropic
+Economic Index Report: Economic Primitives.'' Anthropic, January 15.
+
+\bibitem[Anthropic(2026b)]{anthropic2026learning}
+Massenkoff, M., E.~Lyubich, P.~McCrory et al.\ (2026). ``Anthropic
+Economic Index Report: Learning Curves.'' Anthropic, March 24.
+
+\bibitem[BLS(2024)]{bls2024bedconcepts}
+U.S.\ Bureau of Labor Statistics (2024). ``Business Employment
+Dynamics: Concepts.'' \emph{Handbook of Methods}, BED chapter.
+\url{https://www.bls.gov/opub/hom/bdm/concepts.htm}.
+
+\bibitem[Arntz et~al.(2017)]{arntz2017revisiting}
+Arntz, M., T.~Gregory, and U.~Zierahn (2017). ``Revisiting the Risk
+of Automation.'' \emph{Economics Letters} 159: 157--160. Open-access
+precursor: OECD Social, Employment and Migration Working Papers
+No.\ 189 (2016).
+
+\bibitem[Bayard et~al.(2018)]{bayard2018early}
+Bayard, K., E.~Dinlersoz, T.~Dunne, J.~Haltiwanger, J.~Miranda, and
+J.~Stevens (2018). ``Early-Stage Business Formation: An Analysis of
+Applications for Employer Identification Numbers.'' NBER Working
+Paper 24364.
+
+\bibitem[Bonney et~al.(2024)]{bonney2024tracking}
+Bonney, K., C.~Breaux, C.~Buffington, E.~Dinlersoz, L.~Foster,
+N.~Goldschlag, J.~Haltiwanger, Z.~Kroff, and K.~Savage (2024).
+``Tracking Firm Use of AI in Real Time: A Snapshot from the Business
+Trends and Outlook Survey.'' NBER Working Paper 32319.
+
+\bibitem[Brynjolfsson and Mitchell(2017)]{brynjolfsson2017can}
+Brynjolfsson, E.~and T.~Mitchell (2017). ``What Can Machine Learning
+Do? Workforce Implications.'' \emph{Science} 358(6370): 1530--1534.
+
+\bibitem[Brynjolfsson, Mitchell, and Rock(2018)]{brynjolfsson2018what}
+Brynjolfsson, E., T.~Mitchell, and D.~Rock (2018). ``What Can Machines
+Learn, and What Does It Mean for Occupations and the Economy?''
+\emph{AEA Papers and Proceedings} 108: 43--47.
+
+\bibitem[Decker et~al.(2014)]{decker2014role}
+Decker, R., J.~Haltiwanger, R.~Jarmin, and J.~Miranda (2014).
+``The Role of Entrepreneurship in US Job Creation and Economic
+Dynamism.'' \emph{Journal of Economic Perspectives} 28(3): 3--24.
+
+\bibitem[Decker and Haltiwanger(2023)]{decker2023surging}
+Decker, R.~A.\ and J.~Haltiwanger (2023). ``Surging Business
+Formation in the Pandemic: Causes and Consequences?'' \emph{Brookings
+Papers on Economic Activity} (Fall): 249--302.
+
+\bibitem[Eckhardt and Goldschlag(2025)]{eckhardt2025aiandjobs}
+Eckhardt, S.~and N.~Goldschlag (2025). ``AI and Jobs: The Final Word
+(Until the Next One).'' Economic Innovation Group.
+
+\bibitem[Eloundou et~al.(2024)]{eloundou2024gpts}
+Eloundou, T., S.~Manning, P.~Mishkin, and D.~Rock (2024). ``GPTs
+Are GPTs: Labor Market Impact Potential of LLMs.'' \emph{Science}
+384(6702): 1306--1308. Working paper version: arXiv:2303.10130.
+
+\bibitem[Felten, Raj, and Seamans(2018)]{felten2018method}
+Felten, E.~W., M.~Raj, and R.~Seamans (2018). ``A Method to Link
+Advances in Artificial Intelligence to Occupational Abilities.''
+\emph{AEA Papers and Proceedings} 108: 54--57.
+
+\bibitem[Felten, Raj, and Seamans(2021)]{felten2021occupational}
+Felten, E.~W., M.~Raj, and R.~Seamans (2021). ``Occupational,
+Industry, and Geographic Exposure to Artificial Intelligence: A
+Novel Dataset and Its Potential Uses.'' \emph{Strategic Management
+Journal} 42(12): 2195--2217.
+
+\bibitem[Frey and Osborne(2017)]{frey2017future}
+Frey, C.~B.\ and M.~A.\ Osborne (2017). ``The Future of Employment:
+How Susceptible Are Jobs to Computerisation?'' \emph{Technological
+Forecasting and Social Change} 114(C): 254--280. Open-access source:
+2013 Oxford Martin School working paper.
+
+\bibitem[Gimbel et~al.(2026)]{gimbel2026exposure}
+Gimbel, M., Kendall, J., and Kulsakdinun, R.\ (2026). ``Labor Market
+AI Exposure: What Do We Know?'' The Budget Lab at Yale, February 19.
+
+\bibitem[Goldschlag(2026)]{goldschlag2026agglomerations}
+Goldschlag, N.\ (2026). ``BFS Likely-Employer vs Projected-Employer
+Gap in 2025.'' \emph{agglomerations} (Economic Innovation Group blog
+and X post, May).
+
+\bibitem[Hopenhayn(1992)]{hopenhayn1992entry}
+Hopenhayn, H.~A.\ (1992). ``Entry, Exit, and Firm Dynamics in
+Long-Run Equilibrium.'' \emph{Econometrica} 60(5): 1127--1150.
+
+\bibitem[Lucas(1978)]{lucas1978size}
+Lucas, R.~E.\ (1978). ``On the Size Distribution of Business Firms.''
+\emph{Bell Journal of Economics} 9(2): 508--523.
+
+\bibitem[Meindl et~al.(2021)]{meindl2021exposure}
+Meindl, B., Frank, M.~R., and Mendon\c{c}a, J.\ (2021). ``Exposure
+of Occupations to Technologies of the Fourth Industrial Revolution.''
+arXiv:2110.13317.
+
+\bibitem[Tedeschi(2026)]{tedeschi2026solopreneurs}
+Tedeschi, E.\ (2026). ``Solopreneurs, Solow, and the SaaSpocalypse.''
+Stripe Economics, May.
+
+\bibitem[Tolan et~al.(2021)]{tolan2021measuring}
+Tolan, S., Pesole, A., Mart\'{\i}nez-Plumed, F., Fern\'andez-Mac\'{\i}as,
+E., Hern\'andez-Orallo, J., and G\'omez, E.\ (2021). ``Measuring the
+Occupational Impact of AI: Tasks, Cognitive Abilities and AI
+Benchmarks.'' \emph{Journal of Artificial Intelligence Research} 71:
+191--236.
+
+\bibitem[Webb(2020)]{webb2020impact}
+Webb, M.\ (2020). ``The Impact of Artificial Intelligence on the
+Labor Market.'' SSRN 3482150 / Stanford working paper, January.
+
+\bibitem[Yin et~al.(2026)]{yin2026unstable}
+Yin, J., et~al.\ (2026). ``How (un)Stable Are LLM Occupational
+Exposure Scores?'' NBER Working Paper 35110.
+
+\end{thebibliography}
+
+\end{document}

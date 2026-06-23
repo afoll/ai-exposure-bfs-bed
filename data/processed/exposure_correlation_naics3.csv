@@ -1,0 +1,6 @@
+measure,AIIE_published,AIOE,Eloundou_GPT,SML,Webb_AI
+AIIE_published,1.0,0.972,0.905,0.505,0.037
+AIOE,0.972,1.0,0.93,0.512,0.112
+Eloundou_GPT,0.905,0.93,1.0,0.471,0.153
+SML,0.505,0.512,0.471,1.0,-0.304
+Webb_AI,0.037,0.112,0.153,-0.304,1.0

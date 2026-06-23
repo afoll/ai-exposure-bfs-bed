@@ -1,0 +1,32 @@
+# Data, Figures, and Documentation License
+
+Copyright (c) 2026 Andrew Follett.
+
+The non-software contents of this repository — the processed/derived data in
+`data/processed/`, the figures in `paper/figures/`, the tables in
+`paper/tables/`, the rendered supplement in `docs/`, and the prose in the
+`README`, `notes/`, and `data/raw/**/README.md` provenance files — are licensed
+under the **Creative Commons Attribution 4.0 International License (CC-BY-4.0)**.
+
+You are free to share and adapt this material for any purpose, including
+commercially, provided you give appropriate credit. License text:
+https://creativecommons.org/licenses/by/4.0/
+
+## Third-party data — NOT relicensed here
+
+The derived files in `data/processed/` are transformations of public datasets
+that carry their own terms. This CC-BY-4.0 grant covers only the author's
+contribution (the harmonization, aggregation, and reconstruction). It does not
+override the upstream terms of the original sources, and no raw upstream data
+is redistributed in this archive. Users redistributing derivatives should
+honor the upstream licenses and cite the original providers. See
+`data/raw/README.md` and each `data/raw/<source>/README.md` for provenance:
+
+- U.S. Census Bureau — BFS, BDS, BTOS (public domain, U.S. government work)
+- U.S. Bureau of Labor Statistics — BED, OEWS (public domain, U.S. government work)
+- Anthropic Economic Index (Anthropic; see its dataset terms)
+- Felten, Raj & Seamans — AIOE (GitHub release)
+- Eloundou et al. — GPTs-are-GPTs (GitHub release)
+- Brynjolfsson, Mitchell & Rock — SML (openICPSR deposit 114436)
+- Webb (2020) — patent-exposure measure (michaelwebb.co)
+- O*NET 30.0 — National Center for O*NET Development

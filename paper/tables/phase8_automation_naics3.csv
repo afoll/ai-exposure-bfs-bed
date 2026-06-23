@@ -1,0 +1,85 @@
+sample,level,outcome,break,family,measure,measure_col,beta,se,p_cluster,p_wcb,wcb_crit,ci_lo,ci_hi,n_obs,n_clusters
+full,naics3,log_gross_job_gains,post_chatgpt,ex_ante,AIIE,AIIE_published,0.0398,0.0147,0.007,0.01,2.024,0.01,0.0696,2077,67
+full,naics3,log_gross_job_gains,post_o3,ex_ante,AIIE,AIIE_published,0.0022,0.0207,0.916,0.928,2.16,-0.0426,0.0469,2077,67
+full,naics3,log_gross_job_gains,post_chatgpt,ex_ante,AIOE,AIOE,0.0397,0.0138,0.004,0.01,2.117,0.0105,0.0689,2232,72
+full,naics3,log_gross_job_gains,post_o3,ex_ante,AIOE,AIOE,0.0009,0.0192,0.962,0.965,2.115,-0.0396,0.0415,2232,72
+full,naics3,log_gross_job_gains,post_chatgpt,ex_ante,Eloundou,Eloundou_GPT,0.0242,0.0136,0.074,0.071,1.884,-0.0013,0.0498,2232,72
+full,naics3,log_gross_job_gains,post_o3,ex_ante,Eloundou,Eloundou_GPT,-0.0119,0.0188,0.528,0.552,2.098,-0.0514,0.0276,2232,72
+full,naics3,log_gross_job_gains,post_chatgpt,ex_ante,SML,SML,-0.0133,0.0175,0.448,0.474,2.146,-0.0508,0.0243,2232,72
+full,naics3,log_gross_job_gains,post_o3,ex_ante,SML,SML,-0.0443,0.0197,0.025,0.032,2.072,-0.0852,-0.0034,2232,72
+full,naics3,log_gross_job_gains,post_chatgpt,ex_ante,Webb,Webb_AI,-0.012,0.0158,0.446,0.454,2.016,-0.0438,0.0198,2232,72
+full,naics3,log_gross_job_gains,post_o3,ex_ante,Webb,Webb_AI,-0.0581,0.0201,0.004,0.005,2.028,-0.099,-0.0173,2232,72
+full,naics3,log_gross_job_gains,post_chatgpt,realized,AEI automation,auto_share_z,-0.0467,0.0182,0.01,0.003,1.919,-0.0817,-0.0118,2232,72
+full,naics3,log_gross_job_gains,post_o3,realized,AEI automation,auto_share_z,-0.0187,0.0162,0.248,0.229,1.779,-0.0476,0.0101,2232,72
+full,naics3,log_gross_job_gains,post_chatgpt,realized,AEI usage,usage_z,0.0025,0.0146,0.866,0.871,1.88,-0.025,0.0299,2232,72
+full,naics3,log_gross_job_gains,post_o3,realized,AEI usage,usage_z,0.0003,0.024,0.991,0.994,2.021,-0.0482,0.0487,2232,72
+full,naics3,log_gross_job_losses,post_chatgpt,ex_ante,AIIE,AIIE_published,0.0286,0.0197,0.146,0.19,2.276,-0.0162,0.0734,2077,67
+full,naics3,log_gross_job_losses,post_o3,ex_ante,AIIE,AIIE_published,0.0646,0.0192,0.001,0.002,2.06,0.025,0.1041,2077,67
+full,naics3,log_gross_job_losses,post_chatgpt,ex_ante,AIOE,AIOE,0.0292,0.0189,0.122,0.153,2.234,-0.013,0.0715,2232,72
+full,naics3,log_gross_job_losses,post_o3,ex_ante,AIOE,AIOE,0.0664,0.0192,0.001,0.004,2.134,0.0254,0.1073,2232,72
+full,naics3,log_gross_job_losses,post_chatgpt,ex_ante,Eloundou,Eloundou_GPT,0.0465,0.0202,0.021,0.059,2.368,-0.0013,0.0943,2232,72
+full,naics3,log_gross_job_losses,post_o3,ex_ante,Eloundou,Eloundou_GPT,0.0534,0.0168,0.001,0.007,2.336,0.0141,0.0926,2232,72
+full,naics3,log_gross_job_losses,post_chatgpt,ex_ante,SML,SML,0.0188,0.0161,0.243,0.266,2.181,-0.0163,0.0538,2232,72
+full,naics3,log_gross_job_losses,post_o3,ex_ante,SML,SML,0.0319,0.0205,0.12,0.201,2.454,-0.0184,0.0822,2232,72
+full,naics3,log_gross_job_losses,post_chatgpt,ex_ante,Webb,Webb_AI,-0.0103,0.0138,0.454,0.456,2.006,-0.0381,0.0174,2232,72
+full,naics3,log_gross_job_losses,post_o3,ex_ante,Webb,Webb_AI,0.0073,0.022,0.739,0.778,1.908,-0.0347,0.0494,2232,72
+full,naics3,log_gross_job_losses,post_chatgpt,realized,AEI automation,auto_share_z,-0.0098,0.016,0.54,0.535,2.042,-0.0425,0.0229,2232,72
+full,naics3,log_gross_job_losses,post_o3,realized,AEI automation,auto_share_z,-0.0461,0.0177,0.009,0.023,2.354,-0.0879,-0.0043,2232,72
+full,naics3,log_gross_job_losses,post_chatgpt,realized,AEI usage,usage_z,0.0508,0.0233,0.029,0.108,2.614,-0.01,0.1117,2232,72
+full,naics3,log_gross_job_losses,post_o3,realized,AEI usage,usage_z,0.0178,0.0256,0.487,0.51,2.592,-0.0485,0.0841,2232,72
+full,naics3,log_churn,post_chatgpt,ex_ante,AIIE,AIIE_published,0.0347,0.0146,0.018,0.03,2.104,0.0039,0.0654,2077,67
+full,naics3,log_churn,post_o3,ex_ante,AIIE,AIIE_published,0.0419,0.0177,0.018,0.018,2.037,0.0058,0.078,2077,67
+full,naics3,log_churn,post_chatgpt,ex_ante,AIOE,AIOE,0.0353,0.0139,0.011,0.02,2.161,0.0053,0.0653,2232,72
+full,naics3,log_churn,post_o3,ex_ante,AIOE,AIOE,0.0441,0.0167,0.008,0.014,1.994,0.0108,0.0773,2232,72
+full,naics3,log_churn,post_chatgpt,ex_ante,Eloundou,Eloundou_GPT,0.0367,0.0137,0.007,0.029,2.289,0.0055,0.068,2232,72
+full,naics3,log_churn,post_o3,ex_ante,Eloundou,Eloundou_GPT,0.0249,0.0154,0.106,0.133,2.171,-0.0086,0.0583,2232,72
+full,naics3,log_churn,post_chatgpt,ex_ante,SML,SML,0.0019,0.0148,0.9,0.901,2.151,-0.03,0.0337,2232,72
+full,naics3,log_churn,post_o3,ex_ante,SML,SML,0.0034,0.0176,0.847,0.858,2.043,-0.0325,0.0393,2232,72
+full,naics3,log_churn,post_chatgpt,ex_ante,Webb,Webb_AI,-0.0089,0.0126,0.479,0.47,2.139,-0.0358,0.018,2232,72
+full,naics3,log_churn,post_o3,ex_ante,Webb,Webb_AI,-0.0307,0.0154,0.047,0.055,2.028,-0.0619,0.0006,2232,72
+full,naics3,log_churn,post_chatgpt,realized,AEI automation,auto_share_z,-0.0285,0.0135,0.035,0.025,1.912,-0.0544,-0.0026,2232,72
+full,naics3,log_churn,post_o3,realized,AEI automation,auto_share_z,-0.0454,0.0156,0.004,0.002,2.04,-0.0771,-0.0137,2232,72
+full,naics3,log_churn,post_chatgpt,realized,AEI usage,usage_z,0.0315,0.0143,0.027,0.097,2.668,-0.0066,0.0696,2232,72
+full,naics3,log_churn,post_o3,realized,AEI usage,usage_z,0.02,0.0162,0.218,0.246,2.132,-0.0146,0.0546,2232,72
+drop_2020-21,naics3,log_gross_job_gains,post_chatgpt,ex_ante,AIIE,AIIE_published,0.0274,0.0166,0.1,0.12,2.074,-0.0071,0.0618,1541,67
+drop_2020-21,naics3,log_gross_job_gains,post_o3,ex_ante,AIIE,AIIE_published,-0.0101,0.0194,0.601,0.629,2.139,-0.0516,0.0313,1541,67
+drop_2020-21,naics3,log_gross_job_gains,post_chatgpt,ex_ante,AIOE,AIOE,0.0259,0.017,0.128,0.154,2.088,-0.0096,0.0613,1656,72
+drop_2020-21,naics3,log_gross_job_gains,post_o3,ex_ante,AIOE,AIOE,-0.0122,0.0181,0.502,0.511,2.129,-0.0507,0.0264,1656,72
+drop_2020-21,naics3,log_gross_job_gains,post_chatgpt,ex_ante,Eloundou,Eloundou_GPT,0.0135,0.0146,0.357,0.343,1.987,-0.0156,0.0425,1656,72
+drop_2020-21,naics3,log_gross_job_gains,post_o3,ex_ante,Eloundou,Eloundou_GPT,-0.0214,0.0178,0.228,0.26,2.059,-0.058,0.0152,1656,72
+drop_2020-21,naics3,log_gross_job_gains,post_chatgpt,ex_ante,SML,SML,-0.0078,0.02,0.696,0.741,2.117,-0.0502,0.0345,1656,72
+drop_2020-21,naics3,log_gross_job_gains,post_o3,ex_ante,SML,SML,-0.0406,0.019,0.032,0.047,2.094,-0.0803,-0.0009,1656,72
+drop_2020-21,naics3,log_gross_job_gains,post_chatgpt,ex_ante,Webb,Webb_AI,-0.0258,0.0135,0.056,0.055,1.959,-0.0522,0.0006,1656,72
+drop_2020-21,naics3,log_gross_job_gains,post_o3,ex_ante,Webb,Webb_AI,-0.065,0.0175,0.0,0.0,2.011,-0.1002,-0.0299,1656,72
+drop_2020-21,naics3,log_gross_job_gains,post_chatgpt,realized,AEI automation,auto_share_z,-0.0376,0.0195,0.054,0.054,1.944,-0.0756,0.0004,1656,72
+drop_2020-21,naics3,log_gross_job_gains,post_o3,realized,AEI automation,auto_share_z,-0.0075,0.0143,0.598,0.589,1.767,-0.0328,0.0177,1656,72
+drop_2020-21,naics3,log_gross_job_gains,post_chatgpt,realized,AEI usage,usage_z,-0.0125,0.0163,0.442,0.444,1.929,-0.0439,0.0189,1656,72
+drop_2020-21,naics3,log_gross_job_gains,post_o3,realized,AEI usage,usage_z,-0.0079,0.0235,0.735,0.78,2.032,-0.0557,0.0398,1656,72
+drop_2020-21,naics3,log_gross_job_losses,post_chatgpt,ex_ante,AIIE,AIIE_published,0.0214,0.0199,0.282,0.301,2.212,-0.0226,0.0654,1541,67
+drop_2020-21,naics3,log_gross_job_losses,post_o3,ex_ante,AIIE,AIIE_published,0.0582,0.0189,0.002,0.006,2.087,0.0187,0.0976,1541,67
+drop_2020-21,naics3,log_gross_job_losses,post_chatgpt,ex_ante,AIOE,AIOE,0.0208,0.0194,0.284,0.305,2.217,-0.0222,0.0638,1656,72
+drop_2020-21,naics3,log_gross_job_losses,post_o3,ex_ante,AIOE,AIOE,0.0592,0.0189,0.002,0.008,2.12,0.0191,0.0994,1656,72
+drop_2020-21,naics3,log_gross_job_losses,post_chatgpt,ex_ante,Eloundou,Eloundou_GPT,0.0356,0.0208,0.086,0.15,2.348,-0.0131,0.0844,1656,72
+drop_2020-21,naics3,log_gross_job_losses,post_o3,ex_ante,Eloundou,Eloundou_GPT,0.0421,0.0159,0.008,0.027,2.158,0.0078,0.0765,1656,72
+drop_2020-21,naics3,log_gross_job_losses,post_chatgpt,ex_ante,SML,SML,0.0101,0.0183,0.582,0.613,2.293,-0.032,0.0521,1656,72
+drop_2020-21,naics3,log_gross_job_losses,post_o3,ex_ante,SML,SML,0.0254,0.0219,0.246,0.336,2.423,-0.0276,0.0784,1656,72
+drop_2020-21,naics3,log_gross_job_losses,post_chatgpt,ex_ante,Webb,Webb_AI,-0.0115,0.0135,0.396,0.428,1.959,-0.0379,0.015,1656,72
+drop_2020-21,naics3,log_gross_job_losses,post_o3,ex_ante,Webb,Webb_AI,0.0085,0.0223,0.704,0.767,1.887,-0.0336,0.0505,1656,72
+drop_2020-21,naics3,log_gross_job_losses,post_chatgpt,realized,AEI automation,auto_share_z,-0.0145,0.0167,0.386,0.407,2.06,-0.049,0.02,1656,72
+drop_2020-21,naics3,log_gross_job_losses,post_o3,realized,AEI automation,auto_share_z,-0.0482,0.0176,0.006,0.024,2.334,-0.0893,-0.0072,1656,72
+drop_2020-21,naics3,log_gross_job_losses,post_chatgpt,realized,AEI usage,usage_z,0.0265,0.0258,0.304,0.413,2.572,-0.0398,0.0927,1656,72
+drop_2020-21,naics3,log_gross_job_losses,post_o3,realized,AEI usage,usage_z,-0.0021,0.0245,0.933,0.935,2.451,-0.062,0.0579,1656,72
+drop_2020-21,naics3,log_churn,post_chatgpt,ex_ante,AIIE,AIIE_published,0.0236,0.0161,0.143,0.175,2.04,-0.0093,0.0564,1541,67
+drop_2020-21,naics3,log_churn,post_o3,ex_ante,AIIE,AIIE_published,0.032,0.0161,0.047,0.057,2.009,-0.0004,0.0644,1541,67
+drop_2020-21,naics3,log_churn,post_chatgpt,ex_ante,AIOE,AIOE,0.0228,0.0161,0.156,0.178,2.19,-0.0124,0.058,1656,72
+drop_2020-21,naics3,log_churn,post_o3,ex_ante,AIOE,AIOE,0.0334,0.0153,0.029,0.035,1.961,0.0034,0.0634,1656,72
+drop_2020-21,naics3,log_churn,post_chatgpt,ex_ante,Eloundou,Eloundou_GPT,0.0229,0.0148,0.121,0.167,2.195,-0.0096,0.0555,1656,72
+drop_2020-21,naics3,log_churn,post_o3,ex_ante,Eloundou,Eloundou_GPT,0.0128,0.014,0.359,0.373,2.107,-0.0166,0.0423,1656,72
+drop_2020-21,naics3,log_churn,post_chatgpt,ex_ante,SML,SML,-0.0002,0.0179,0.991,0.99,2.284,-0.041,0.0406,1656,72
+drop_2020-21,naics3,log_churn,post_o3,ex_ante,SML,SML,0.0021,0.0169,0.9,0.911,2.186,-0.0349,0.0391,1656,72
+drop_2020-21,naics3,log_churn,post_chatgpt,ex_ante,Webb,Webb_AI,-0.0168,0.0108,0.118,0.115,1.876,-0.037,0.0034,1656,72
+drop_2020-21,naics3,log_churn,post_o3,ex_ante,Webb,Webb_AI,-0.0342,0.0133,0.01,0.018,2.039,-0.0614,-0.007,1656,72
+drop_2020-21,naics3,log_churn,post_chatgpt,realized,AEI automation,auto_share_z,-0.027,0.0157,0.085,0.094,1.992,-0.0582,0.0042,1656,72
+drop_2020-21,naics3,log_churn,post_o3,realized,AEI automation,auto_share_z,-0.0415,0.0134,0.002,0.003,2.119,-0.07,-0.0131,1656,72
+drop_2020-21,naics3,log_churn,post_chatgpt,realized,AEI usage,usage_z,0.0063,0.0171,0.713,0.737,2.443,-0.0356,0.0482,1656,72
+drop_2020-21,naics3,log_churn,post_o3,realized,AEI usage,usage_z,0.0027,0.0154,0.862,0.872,2.069,-0.0291,0.0345,1656,72

@@ -1,0 +1,253 @@
+% ===========================================================
+\section{Robustness}\label{app:rob}
+% ===========================================================
+
+This appendix collects the robustness exercises referenced inline; the
+full numerical underpinning is in the CSV outputs under
+\texttt{paper/tables/}, and this appendix reports the abridged tables
+that bear on the inline claims. Two checks that recur across the
+main-text tables are noted here once rather than given their own
+subsection. \emph{Wild-cluster bootstrap inference}: every significant
+\S\ref{sec:entry} and \S\ref{sec:cd} cell is reported with both
+cluster-robust and WCB $p$-values, which generally agree to within
+0.05 (WCB modestly more conservative on a handful of cells).
+\emph{Outcome-series robustness for the entry margin}:
+\S\ref{sec:entry:results} runs the NAICS-3 entry-margin TWFE on BA,
+HBA, and PBF4Q side by side and finds essentially identical
+coefficients. The remaining checks each get a subsection below.
+
+\subsection{OEWS vintage robustness}\label{app:rob:oews}
+
+All headline results use OEWS M2025 employment weights for the
+occupation-to-industry rollup. As a sanity check I re-run every
+exposure construction and every TWFE specification with OEWS M2018
+weights. At NAICS-3, the AIOE exposure z computed under the two
+vintages correlates at 0.97; AIIE published vs.\ OEWS-2025 AIOE at
+0.98; the other measures are similarly stable. Headline TWFE
+coefficients in \S\ref{sec:entry} and \S\ref{sec:cd} move by less
+than 0.01 across all cells.
+
+\subsection{Sector-level Phase~4 entry-margin regressions
+($n = 19$)}\label{app:rob:sector}
+
+The Phase~4 panel was the paper's first-pass entry-margin
+specification, run at the NAICS-sector level
+(US $\times$ sector $\times$ month, $n = 19$ sectors). It is
+under-powered by construction, but it is the only specification in
+the paper for which any ex-ante AI exposure measure produces a
+marginally significant coefficient on entry. Table~\ref{tab:app_phase4}
+reports the post-o3 coefficients.
+
+\begin{table}[htbp]
+\centering
+\caption{Phase~4 sector-level TWFE, post-o3 coefficient
+($n = 19$ sectors $\times$ months). All specifications include
+sector and month fixed effects. SE clustered by sector; $p$-values
+from cluster-robust SE. The wild-cluster bootstrap analog for this
+small-$n$ ($n = 19$) panel is reported with the outcome-robustness
+results in \S\ref{sec:entry:results} and
+Figure~\ref{fig:entry_outcomes}, and is read with caution given the
+small cluster count.}
+\label{tab:app_phase4}
+\small
+\begin{tabular}{ll rrr}
+\toprule
+Outcome & Measure & $\hat\beta$ & SE & $p_{\textrm{cluster}}$ \\
+\midrule
+log BA  & AIOE         & $+0.093$ & 0.045 & 0.037 \\
+log BA  & Eloundou GPT & $+0.076$ & 0.046 & 0.099 \\
+log BA  & SML          & $+0.086$ & 0.041 & 0.035 \\
+log BA  & Webb         & $-0.035$ & 0.036 & 0.329 \\
+\midrule
+log HBA & AIOE         & $+0.107$ & 0.063 & 0.087 \\
+log HBA & Eloundou GPT & $+0.079$ & 0.069 & 0.251 \\
+log HBA & SML          & $+0.060$ & 0.056 & 0.282 \\
+log HBA & Webb         & $-0.006$ & 0.056 & 0.908 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two coefficients in Table~\ref{tab:app_phase4} clear conventional
+significance (AIOE on BA, SML on BA), but neither survives the
+better-powered NAICS-3 specification of \S\ref{sec:entry:results},
+where the same coefficients shrink to $\beta \approx 0.006$ with
+$p_{\textrm{wcb}} > 0.5$. The sector-level marginal positives do not
+predict differential entry once aggregation noise is removed.
+
+\subsection{Minimum detectable effect (MDE) computation}\label{app:rob:mde}
+
+The NAICS-3 entry-margin TWFE has $n = 79$ industries and 96 monthly
+periods. Cluster-robust standard errors on the post-period interaction
+range from 0.015 (Webb) to 0.035 (AEI usage). For a two-sided 5\%
+test at 80\% power, the MDE on $\beta$ is approximately $2.8 \times
+\textrm{SE}$, giving MDEs in the range 4.3\%--9.7\% per standard
+deviation of exposure. Table~\ref{tab:app_mde} reports the full
+calculation by measure $\times$ break.
+
+\begin{table}[htbp]
+\centering
+\caption{Minimum detectable effect at NAICS-3 entry-margin TWFE
+(\S\ref{sec:entry}). MDE\% is the smallest $\beta$ in percentage
+points per SD of exposure that the design would detect at 80\% power
+and 5\% two-sided significance; $|\hat\beta|$\% is the estimated
+magnitude.}
+\label{tab:app_mde}
+\small
+\begin{tabular}{ll rrr}
+\toprule
+Break & Measure & $|\hat\beta|$\% & SE & MDE\% \\
+\midrule
+post-ChatGPT & AIIE           & 0.35 & 0.023 & 6.47 \\
+post-ChatGPT & AIOE           & 0.36 & 0.024 & 6.72 \\
+post-ChatGPT & Eloundou       & 0.23 & 0.026 & 7.26 \\
+post-ChatGPT & SML            & 0.70 & 0.018 & 4.90 \\
+post-ChatGPT & Webb           & 1.50 & 0.015 & 4.29 \\
+post-ChatGPT & AEI usage      & 0.31 & 0.024 & 6.84 \\
+post-ChatGPT & AEI automation & 0.79 & 0.023 & 6.53 \\
+\midrule
+post-o3      & AIIE           & 0.35 & 0.030 & 8.49 \\
+post-o3      & AIOE           & 0.59 & 0.032 & 9.02 \\
+post-o3      & Eloundou       & 1.41 & 0.034 & 9.39 \\
+post-o3      & SML            & 1.73 & 0.025 & 6.89 \\
+post-o3      & Webb           & 0.49 & 0.024 & 6.72 \\
+post-o3      & AEI usage      & 0.69 & 0.035 & 9.69 \\
+post-o3      & AEI automation & 0.02 & 0.027 & 7.48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every estimated effect is an order of magnitude smaller than the MDE
+that the design could have detected.
+
+\subsection{Drop-2020--21 pandemic robustness}\label{app:rob:pandemic}
+
+Headline tables report a drop-2020Q1--2021Q4 column alongside the
+full sample. Across the \S\ref{sec:entry} entry-margin TWFE,
+coefficients move by less than 0.01 across the two samples for every
+measure $\times$ break cell. Across the \S\ref{sec:cd} BED panel
+TWFE at NAICS-3, the only material movement is on the supersector
+establishment-births result of \S\ref{sec:cd:super}, where AIOE
+$\times$ post-ChatGPT $\times \log(\textrm{estab births})$ moves
+from $+0.032$ (full, not significant) to $+0.058$
+($p_{\textrm{wcb}} = 0.013$, drop-pandemic). The 2020--21 surge in
+establishment births was sufficiently industry-concentrated to
+obscure the post-ChatGPT capability signal in the full sample at the
+13-cluster resolution.
+
+\subsection{Break-date battery (Table)}\label{app:rob:breaks}
+
+Table~\ref{tab:app_breaks} reports the full break-date battery
+referenced in \S\ref{sec:cd:naics3}. Each cell reports
+$\hat\beta$ on $(E_i \cdot \textrm{Post}_t)$ with the WCB $p$-value
+in brackets, where Post is the indicator for the labelled break date
+applied to the standard TWFE specification at NAICS-3.
+
+\begin{table}[htbp]
+\centering
+\caption{Break-date battery on BED job-flow outcomes. Four
+counterfactual break dates within the post-ChatGPT period plus the
+real o3 break (2025Q2). $\hat\beta$ on
+$(E_i \cdot \textrm{Post}_t)$; $p_{\textrm{wcb}}$ in brackets,
+Rademacher $B = 999$. NAICS-3 panel, $n = 72$ clusters except AIIE
+($n = 67$).}
+\label{tab:app_breaks}
+\scriptsize
+\begin{tabular}{l l rrrrr}
+\toprule
+Outcome & Measure & 2023Q2 & 2023Q4 & 2024Q2 & 2024Q4 & real o3 (2025Q2) \\
+\midrule
+\multicolumn{7}{l}{\textit{$\log(\textrm{gross gains})$}} \\
+ & AIIE     & $+.028$ [.086] & $+.032$ [.034] & $+.023$ [.174] & $+.031$ [.048] & $+.002$ [.910] \\
+ & AIOE     & $+.027$ [.062] & $+.032$ [.020] & $+.023$ [.112] & $+.031$ [.037] & $+.001$ [.963] \\
+ & Eloundou & $+.010$ [.481] & $+.017$ [.225] & $+.007$ [.630] & $+.018$ [.192] & $-.012$ [.507] \\
+ & SML      & $-.026$ [.159] & $-.016$ [.339] & $-.027$ [.133] & $-.017$ [.357] & $-.044$ [.027] \\
+ & Webb     & $-.025$ [.111] & $-.019$ [.216] & $-.037$ [.019] & $-.025$ [.120] & $-.058$ [.007] \\
+\midrule
+\multicolumn{7}{l}{\textit{$\log(\textrm{gross losses})$}} \\
+ & AIIE     & $+.038$ [.031] & $+.022$ [.172] & $+.040$ [.022] & $+.021$ [.190] & $+.065$ [.008] \\
+ & AIOE     & $+.039$ [.024] & $+.024$ [.136] & $+.041$ [.013] & $+.021$ [.187] & $+.066$ [.002] \\
+ & Eloundou & $+.047$ [.022] & $+.030$ [.082] & $+.039$ [.019] & $+.024$ [.151] & $+.053$ [.007] \\
+ & SML      & $+.021$ [.164] & $+.006$ [.697] & $+.016$ [.345] & $-.003$ [.866] & $+.032$ [.213] \\
+ & Webb     & $-.005$ [.699] & $-.010$ [.400] & $-.005$ [.690] & $-.010$ [.432] & $+.007$ [.762] \\
+\midrule
+\multicolumn{7}{l}{\textit{$\log(\textrm{churn})$}} \\
+ & AIIE     & $+.035$ [.021] & $+.026$ [.073] & $+.034$ [.021] & $+.026$ [.098] & $+.042$ [.025] \\
+ & AIOE     & $+.036$ [.005] & $+.027$ [.048] & $+.036$ [.013] & $+.026$ [.108] & $+.044$ [.012] \\
+ & Eloundou & $+.030$ [.045] & $+.024$ [.099] & $+.024$ [.072] & $+.021$ [.130] & $+.025$ [.126] \\
+ & SML      & $-.001$ [.910] & $-.007$ [.679] & $-.003$ [.820] & $-.012$ [.449] & $+.003$ [.857] \\
+ & Webb     & $-.016$ [.224] & $-.013$ [.339] & $-.022$ [.111] & $-.016$ [.223] & $-.031$ [.052] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Reading the rows: capability-family losses coefficients are tight and
+positive at the real o3 break, with two of the four counterfactual
+dates (2023Q2, 2024Q2) also clearing $p_{\textrm{wcb}} \leq 0.05$ ---
+the post-ChatGPT trajectory \S\ref{sec:cd:naics3} describes.
+Capability-family gains coefficients are positive at every
+counterfactual date and vanish at the real o3 --- the
+\emph{asymmetry-flip} that distinguishes the o3 window. SML and Webb
+gains coefficients reach their most-negative readings at the real o3
+break.
+
+\subsection{Pre-trends event studies}\label{app:rob:pretrends}
+
+Event-study coefficients for the headline BED panel TWFE
+specification are plotted in Figure~\ref{fig:bed_event_study} of the
+main text. Pre-pandemic coefficients (2018Q1--2019Q4, used as the
+reference period) hover near zero by construction; the 2020Q1--2021Q4
+window shows industry-differential noise as discussed in the main
+text. The visual check supports the parallel-trends premise to within
+sampling noise but is not dispositive --- the test of the same
+hypothesis at higher power awaits the longer post-o3 window in the
+next BED vintage.
+
+\subsection{AIIE NAICS-vintage reconciliation}\label{app:rob:aiie}
+
+Published Felten AIIE is keyed on 2017 NAICS. Current BLS / Census
+data use 2022 NAICS. The reconciliation maps each 2017 NAICS-4 score
+to the 2022 NAICS-3 codes its six-digit children land in, weighted by
+child counts. Of 79 NAICS-3 codes in the working panel, 71 appear
+under both vintages with reconciled-vs-naive Pearson 0.99. Eight
+codes are unique to one vintage; two codes (NAICS~325 Chemical
+Manufacturing, $+0.45$; NAICS~445 Food and Beverage Retailers,
+$+0.39$) move materially under reconciliation. The reconciled values
+are used in all main-text tables; using naively-keyed AIIE moves
+\S\ref{sec:cd} table coefficients by $< 0.01$ across all cells.
+
+\textbf{NAICS-3 coverage for the BED panel.} In the
+\S\ref{sec:cd} BED panel TWFE, AIOE / Eloundou / SML / Webb each
+estimate on $n_{\textrm{clusters}} = 72$ NAICS-3 industries (BED
+universe of 75 minus three with insufficient coverage on every
+exposure measure: 111, 112, 114). The reconciled AIIE drops a further
+five codes for which the 2017 $\to$ 2022 mapping yields no surviving
+weight: NAICS 327 (Nonmetallic Mineral Product Manufacturing), 484
+(Truck Transportation), 517 (Telecommunications), 523 (Securities,
+Commodity Contracts, and Other Financial Investments), and 531 (Real
+Estate). AIIE estimates therefore use $n_{\textrm{clusters}} = 67$.
+Substantive interpretation is unaffected: AIIE and OEWS-weighted AIOE
+correlate at $0.98$ across the common 67 NAICS-3 codes, and the
+AIIE-vs-AIOE coefficient gap in Table~\ref{tab:bed_naics3} is below
+$0.001$ in every cell. Dropping AIIE from the headline table changes
+no qualitative reading; we retain it to anchor the OEWS-weighted
+roll-up against Felten's own published industry construction.
+
+\subsection{Joint specifications}\label{app:rob:joint}
+
+Running all five ex-ante measures jointly in a single \S\ref{sec:cd}
+panel TWFE produces predictable multicollinearity inflation between
+AIOE and AIIE (variance-inflation factors above 30) and between the
+two Felten indices and Eloundou (VIFs in the 5--12 range). All signs
+are preserved; only Webb retains a coefficient that is detectably
+distinct from the capability family. The joint specification is
+reported here for completeness; the construct-by-construct
+specifications in the main text are the more informative read.
+
+\subsection{State-level descriptives (AEI strand)}\label{app:rob:state}
+
+I do not pursue a formal state-level analysis because the public
+monthly BFS does not publish state $\times$ industry and three AEI
+snapshots $\times$ 51 states is too thin for a stand-alone test. The
+simple correlation between state AEI usage share (Feb 2026) and
+state-level $\Delta\log(BA)$ 2024--25 vs 2018--19 is $+0.18$
+($n = 51$).

@@ -1,0 +1,10 @@
+regime,pair,pearson_r
+A_full_coverage,Webb-AIOE,0.112
+A_full_coverage,Webb-Eloundou,0.153
+A_full_coverage,Webb-SML,-0.304
+B_common_support,Webb-AIOE,0.148
+B_common_support,Webb-Eloundou,0.134
+B_common_support,Webb-SML,-0.366
+C_webb_lswt_weighted,Webb-AIOE,0.112
+C_webb_lswt_weighted,Webb-Eloundou,0.153
+C_webb_lswt_weighted,Webb-SML,-0.304
